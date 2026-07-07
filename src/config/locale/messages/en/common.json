@@ -56,7 +56,7 @@
   "watermark": {
     "trust_badges": {
       "local": "100% Local Processing",
-      "metadata": "Metadata auto-stripped",
+      "metadata": "Metadata & LSB cleaned",
       "free_today": "{remaining}/{limit} free today"
     }
   },

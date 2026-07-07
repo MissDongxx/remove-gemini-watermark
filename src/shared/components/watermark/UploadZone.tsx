@@ -14,7 +14,7 @@ import {
   Lock,
   Shield,
 } from 'lucide-react';
-import { removeWatermark } from '@/shared/lib/watermark';
+import { removePlatformWatermarks } from '@/shared/lib/watermark';
 import type { ProcessingState, MetadataInfo } from '@/shared/lib/watermark';
 import {
   checkPermission,
@@ -92,8 +92,8 @@ export function UploadZone({
         ctx.drawImage(bitmap, 0, 0);
         bitmap.close();
 
-        // Run watermark removal
-        await removeWatermark(canvas);
+        // Run watermark removal and hidden payload neutralization
+        await removePlatformWatermarks(canvas);
 
         // Convert result to blob for download
         const blob = await canvas.convertToBlob({ type: 'image/png' });

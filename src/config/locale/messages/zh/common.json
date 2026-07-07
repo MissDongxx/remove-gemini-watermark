@@ -56,7 +56,7 @@
   "watermark": {
     "trust_badges": {
       "local": "100% 本地处理",
-      "metadata": "自动移除元数据",
+      "metadata": "自动清理元数据与 LSB",
       "free_today": "今日免费额度 {remaining}/{limit}"
     }
   },

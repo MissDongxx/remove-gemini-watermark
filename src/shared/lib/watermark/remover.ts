@@ -12,6 +12,7 @@
  * No image data is uploaded to any server.
  */
 import { getAlphaMap } from './alpha-map';
+import { cleanWatermarkPixels, type PixelCleanupResult } from './pixel-cleanup';
 import type { WatermarkParams } from './types';
 
 /**
@@ -79,4 +80,36 @@ export async function removeWatermark(
   }
 
   return modified;
+}
+
+/**
+ * Remove known visible watermarks and normalize simple hidden payload channels.
+ *
+ * Gemini's watermark is removed with the exact alpha map above. Additional
+ * platform badges are handled by a conservative corner-region suppressor, and
+ * decoded RGB/alpha LSBs are normalized before the image is exported.
+ */
+export async function removePlatformWatermarks(
+  canvas: OffscreenCanvas
+): Promise<{
+  geminiWatermarkRemoved: boolean;
+  cleanup: PixelCleanupResult;
+}> {
+  const geminiWatermarkRemoved = await removeWatermark(canvas);
+  const ctx = canvas.getContext('2d')!;
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const cleanup = cleanWatermarkPixels(
+    imageData.data,
+    canvas.width,
+    canvas.height
+  );
+
+  if (
+    cleanup.visibleWatermarkPixelsAdjusted > 0 ||
+    cleanup.lsbBitsCleared > 0
+  ) {
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  return { geminiWatermarkRemoved, cleanup };
 }

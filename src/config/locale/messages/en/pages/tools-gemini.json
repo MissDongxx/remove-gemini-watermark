@@ -1,19 +1,19 @@
 {
   "metadata": {
     "title": "Remove Gemini Watermark Free — RemoveGeminiWatermark.org",
-    "description": "Remove the Gemini AI watermark (✦) from images instantly. Free, 100% local processing, no upload. Try RemoveGeminiWatermark now!"
+    "description": "Remove Gemini and common visible AI watermarks, strip metadata, and neutralize simple LSB payloads locally. Free, 100% local processing."
   },
-  "badge": "Gemini Watermark Remover",
-  "h1": "Remove Gemini AI Watermark Instantly",
-  "h1_highlight": "Gemini AI Watermark",
-  "subtitle": "Remove the Google Gemini star (✦) watermark from AI-generated images. 100% local processing — your images never leave your device.",
+  "badge": "AI Watermark Remover",
+  "h1": "Remove AI Watermarks Instantly",
+  "h1_highlight": "AI Watermarks",
+  "subtitle": "Remove the Google Gemini star (✦), suppress common corner badges, strip metadata, and neutralize simple LSB payloads. 100% local processing — your images never leave your device.",
   "how_it_works": {
     "title": "How It Works",
     "steps": [
       {
         "step": "01",
         "title": "Upload Image",
-        "description": "Drag & drop or click to upload your Gemini AI-generated image. Supports PNG, JPG, and WebP."
+        "description": "Drag & drop or click to upload your AI-generated image. Supports PNG, JPG, and WebP."
       },
       {
         "step": "02",
@@ -31,8 +31,8 @@
     "title": "Frequently Asked Questions",
     "items": [
       {
-        "question": "How does the Gemini watermark remover work?",
-        "answer": "Our tool uses reverse alpha blending to mathematically remove the semi-transparent Gemini star (✦) watermark from your images. It analyzes the watermark region in the bottom-right corner and recovers the original pixel values with zero quality loss."
+        "question": "How does the AI watermark remover work?",
+        "answer": "For Gemini, the tool uses reverse alpha blending to mathematically remove the semi-transparent star (✦). For other common site badges, it uses a conservative corner-region cleanup pass, then re-encodes the image to strip metadata and neutralize simple LSB payloads."
       },
       {
         "question": "Is my image uploaded to a server?",
@@ -44,15 +44,15 @@
       },
       {
         "question": "How many images can I process for free?",
-        "answer": "You can process up to 5 images per day for free. For unlimited processing, upgrade to our Pro plan at just $9/month."
+        "answer": "You can process unlimited images for free. No signup or credit card required."
       },
       {
         "question": "Does it remove the invisible SynthID watermark too?",
-        "answer": "The current version removes the visible star (✦) logo watermark. SynthID is an invisible watermark embedded in the pixel data — support for this is planned for a future update."
+        "answer": "The tool strips file metadata and normalizes simple LSB-style pixel payloads, but it cannot reliably confirm or remove proprietary statistical watermarks such as SynthID without the original detector or keys."
       },
       {
         "question": "Will removing the watermark affect image quality?",
-        "answer": "For the visible watermark, our reverse alpha blending algorithm recovers the original pixels mathematically, resulting in zero quality loss in the watermark region."
+        "answer": "Gemini star removal is mathematically targeted. Generic badge cleanup and LSB normalization can slightly alter pixels, so results depend on the watermark style and image content."
       }
     ]
   },
