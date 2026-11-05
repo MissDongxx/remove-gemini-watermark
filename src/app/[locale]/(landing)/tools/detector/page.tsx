@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { envConfigs } from '@/config';
 import { getMetadata } from '@/shared/lib/seo';
+
 import DetectorClient from './detector-client';
 
 const baseUrl = envConfigs.app_url;
@@ -33,7 +34,7 @@ export default async function DetectorPage({
     '@type': 'WebApplication',
     name: 'AI Watermark Detector',
     description:
-      'Free tool to detect AI watermarks and C2PA metadata in images',
+      'Free AI watermark detector for visible marks, C2PA metadata, Exif/XMP tags, invisible-watermark signals, and LSB steganography risks',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web Browser',
     offers: {
@@ -42,9 +43,12 @@ export default async function DetectorPage({
       priceCurrency: 'USD',
     },
     featureList: [
-      'Detect Gemini star watermark',
+      'AI watermark detection',
+      'Visible watermark analysis',
       'Check for C2PA metadata',
       'Analyze Exif and XMP data',
+      'Experimental hidden signal analysis',
+      'LSB risk scan',
       '100% browser-based processing',
       'No image upload required',
     ],
@@ -82,6 +86,13 @@ export default async function DetectorPage({
     ],
   };
 
+  const imageJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ImageObject',
+    contentUrl: `${baseUrl}/logo.png`,
+    description: 'AI watermark detector by RemoveGeminiWatermark.org',
+  };
+
   return (
     <>
       {/* Structured Data */}
@@ -97,6 +108,10 @@ export default async function DetectorPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(imageJsonLd) }}
+      />
 
       <div className="pt-24 pb-16 md:pt-36">
         {/* Hero Section */}
@@ -109,7 +124,7 @@ export default async function DetectorPage({
           <h1 className="text-foreground mb-4 text-4xl font-bold tracking-tight sm:text-5xl">
             {t('h1')
               .split(t('h1_highlight'))
-              .reduce<(React.ReactNode[])>((acc, part, i) => {
+              .reduce<React.ReactNode[]>((acc, part, i) => {
                 if (i === 0) {
                   acc.push(part);
                 } else {
@@ -146,7 +161,7 @@ export default async function DetectorPage({
             {steps.map((item) => (
               <div
                 key={item.step}
-                className="group relative rounded-xl border border-border/40 bg-white/30 p-6 backdrop-blur-sm transition-colors hover:border-primary/20"
+                className="group border-border/40 hover:border-primary/20 relative rounded-xl border bg-white/30 p-6 backdrop-blur-sm transition-colors"
               >
                 <span className="text-primary/20 text-5xl font-bold">
                   {item.step}
@@ -171,11 +186,9 @@ export default async function DetectorPage({
             {detectItems.map((item) => (
               <div
                 key={item.title}
-                className="rounded-xl border border-border/40 p-5"
+                className="border-border/40 rounded-xl border p-5"
               >
-                <h3 className="text-foreground font-semibold">
-                  {item.title}
-                </h3>
+                <h3 className="text-foreground font-semibold">{item.title}</h3>
                 <p className="text-muted-foreground mt-1 text-sm">
                   {item.description}
                 </p>
@@ -190,19 +203,21 @@ export default async function DetectorPage({
             {t('faq.title')}
           </h2>
           <div className="space-y-4">
-            {faqItems.map((item: { question: string; answer: string }, idx: number) => (
-              <details
-                key={idx}
-                className="border-border group rounded-xl border"
-              >
-                <summary className="text-foreground cursor-pointer px-6 py-4 font-medium transition-colors hover:text-primary">
-                  {item.question}
-                </summary>
-                <p className="text-muted-foreground px-6 pb-4 text-sm leading-relaxed">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
+            {faqItems.map(
+              (item: { question: string; answer: string }, idx: number) => (
+                <details
+                  key={idx}
+                  className="border-border group rounded-xl border"
+                >
+                  <summary className="text-foreground hover:text-primary cursor-pointer px-6 py-4 font-medium transition-colors">
+                    {item.question}
+                  </summary>
+                  <p className="text-muted-foreground px-6 pb-4 text-sm leading-relaxed">
+                    {item.answer}
+                  </p>
+                </details>
+              )
+            )}
           </div>
         </div>
 
@@ -211,9 +226,7 @@ export default async function DetectorPage({
           <h2 className="text-foreground mb-4 text-2xl font-bold">
             {t('cta.title')}
           </h2>
-          <p className="text-muted-foreground mb-6">
-            {t('cta.description')}
-          </p>
+          <p className="text-muted-foreground mb-6">{t('cta.description')}</p>
           <a
             href="/tools/gemini"
             className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-6 py-3 font-medium transition-colors"

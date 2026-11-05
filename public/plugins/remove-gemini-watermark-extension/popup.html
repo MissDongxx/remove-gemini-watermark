@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>RemoveGeminiWatermark</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="icon.png" alt="" width="40" height="40" />
+        <div>
+          <h1>RemoveGeminiWatermark</h1>
+          <p>Quick access for Gemini image cleanup.</p>
+        </div>
+      </header>
+
+      <section class="actions" aria-label="Tools">
+        <button data-path="/tools/gemini">Remove watermark</button>
+        <button data-path="/tools/detector">Detect watermark</button>
+        <button data-path="/privacy-policy">Privacy policy</button>
+      </section>
+
+      <label class="toggle">
+        <input id="context-menu-enabled" type="checkbox" checked />
+        <span>Enable right-click image shortcut</span>
+      </label>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -17,16 +17,17 @@ interface Region {
 }
 
 const DEFAULT_OPTIONS: Required<PixelCleanupOptions> = {
-  clearLsbPayloads: true,
-  suppressVisibleWatermarks: true,
+  clearLsbPayloads: false,
+  suppressVisibleWatermarks: false,
 };
 
 /**
  * Browser/server shared cleanup for non-Gemini watermarks.
  *
  * The visible-watermark pass targets common semi-transparent website badges
- * placed near image corners. The LSB pass destroys simple steganographic
- * payloads by normalizing RGB least-significant bits before re-encoding.
+ * placed near image corners. Both cleanup passes are intentionally opt-in:
+ * blind corner scanning and whole-image low-bit edits can soften natural
+ * texture after export when no matching watermark is confidently detected.
  */
 export function cleanWatermarkPixels(
   pixels: Uint8Array | Uint8ClampedArray,
@@ -101,8 +102,16 @@ function suppressVisibleEdgeWatermarks(
 }
 
 function getLikelyWatermarkRegions(width: number, height: number): Region[] {
-  const regionWidth = clampDimension(Math.round(width * 0.36), 96, width);
-  const regionHeight = clampDimension(Math.round(height * 0.28), 72, height);
+  const regionWidth = clampDimension(
+    Math.round(width * 0.16),
+    64,
+    Math.min(width, 220)
+  );
+  const regionHeight = clampDimension(
+    Math.round(height * 0.12),
+    48,
+    Math.min(height, 160)
+  );
   const marginX = Math.min(16, Math.floor(width * 0.02));
   const marginY = Math.min(16, Math.floor(height * 0.02));
 
@@ -161,8 +170,8 @@ function suppressRegionWatermark(
   }
 
   const minCandidates = Math.max(
-    24,
-    Math.round(region.width * region.height * 0.002)
+    180,
+    Math.round(region.width * region.height * 0.04)
   );
   if (candidateCount < minCandidates) return 0;
 
@@ -173,7 +182,7 @@ function suppressRegionWatermark(
       const mark = mask[ry * region.width + rx];
       if (mark === 0) continue;
       if (
-        countNearbyMaskPixels(mask, region.width, region.height, rx, ry) < 2
+        countNearbyMaskPixels(mask, region.width, region.height, rx, ry) < 7
       ) {
         continue;
       }
@@ -192,18 +201,18 @@ function suppressRegionWatermark(
           ? clamp(
               (brightness - bgBrightness) / Math.max(1, 255 - bgBrightness),
               0.08,
-              0.45
+              0.28
             )
           : clamp(
               (bgBrightness - brightness) / Math.max(1, bgBrightness),
               0.08,
-              0.45
+              0.28
             );
 
       for (let c = 0; c < 3; c++) {
         const overlay = mark === 1 ? 255 : 0;
         const recovered = (source[idx + c] - overlay * alpha) / (1 - alpha);
-        const blended = recovered * 0.7 + bg.values[c] * 0.3;
+        const blended = recovered * 0.9 + bg.values[c] * 0.1;
         pixels[idx + c] = clampInt(Math.round(blended), 0, 255);
       }
 

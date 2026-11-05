@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "title": "AI Watermark Detector — RemoveGeminiWatermark.org",
-    "description": "Free AI watermark detector. Instantly check if an image contains Gemini, DALL-E, or Midjourney watermarks, including C2PA metadata. No upload required — 100% local processing."
+    "title": "AI Watermark Detector - RemoveGeminiWatermark.org",
+    "description": "Use a free AI watermark detector to check visible marks, content credentials, Exif/XMP metadata, and hidden-signal risks. Everything runs locally in your browser."
   },
   "badge": "AI Watermark Detector",
-  "h1": "Detect AI Watermarks in Any Image",
-  "h1_highlight": "AI Watermarks",
-  "subtitle": "Check if an image contains visible watermarks, C2PA signatures, or AI metadata markers. 100% local processing — your images never leave your device.",
+  "h1": "AI Watermark Detector",
+  "h1_highlight": "AI Watermark Detector",
+  "subtitle": "Check images for common visible marks, C2PA content credentials, Exif/XMP metadata, and experimental invisible-watermark or LSB steganography risk signals. 100% local processing — your images never leave your device.",
   "how_it_works": {
     "title": "How It Works",
     "steps": [
@@ -17,8 +17,8 @@
       },
       {
         "step": "02",
-        "title": "Analyze Patterns",
-        "description": "Our detector checks for visible watermark patterns (Gemini star logo) and scans binary headers for AI metadata markers."
+        "title": "Analyze Watermarks and Metadata",
+        "description": "Our detector checks common visible watermark patterns and scans file headers for C2PA, Exif, XMP, and IPTC markers."
       },
       {
         "step": "03",
@@ -45,6 +45,14 @@
       {
         "title": "XMP & IPTC Data",
         "description": "Extended metadata including creator tool, descriptions, and AI markers"
+      },
+      {
+        "title": "Invisible Watermark Signals",
+        "description": "Experimental pixel-statistical risk scoring for invisible watermark clues; cannot reliably confirm or rule out SynthID"
+      },
+      {
+        "title": "LSB / Steganography Scan",
+        "description": "Looks for simple or known-format least-significant-bit payloads and suspicious statistical signals"
       }
     ]
   },
@@ -53,11 +61,11 @@
     "items": [
       {
         "question": "How does the AI watermark detector work?",
-        "answer": "Our detector analyzes the bottom-right corner of your image for known watermark patterns (like the Gemini star logo). It also checks the file's binary headers for Exif data, C2PA manifests, XMP metadata, and IPTC tags that indicate AI generation."
+        "answer": "Our detector analyzes known visible watermark patterns such as the Gemini star logo, checks file headers for Exif data, C2PA manifests, XMP metadata, and IPTC tags, then runs experimental invisible-watermark and LSB steganography scans."
       },
       {
-        "question": "What types of watermarks can it detect?",
-        "answer": "The detector can identify visible Gemini watermarks (the ✦ star logo) and check for C2PA/Exif metadata markers that indicate an image was AI-generated. Support for DALL-E, Midjourney, and Stable Diffusion watermarks is coming soon."
+        "question": "Can it check other AI image watermark clues?",
+        "answer": "Yes. It checks common visible watermark clues, C2PA/Exif/XMP/IPTC metadata markers, and experimental LSB/steganography risk signals. It still cannot reliably confirm or rule out proprietary statistical invisible watermarks such as SynthID."
       },
       {
         "question": "Is my image uploaded to a server?",
@@ -73,7 +81,11 @@
       },
       {
         "question": "Can it detect invisible watermarks like SynthID?",
-        "answer": "Currently, our detector focuses on visible watermarks and metadata markers. SynthID is an invisible watermark embedded in pixel statistics — detecting it requires different techniques that we are researching for future updates."
+        "answer": "The page now includes experimental pixel-statistical signal analysis, but it is not an official SynthID detector and cannot reliably confirm or rule out SynthID. Proprietary invisible watermarks usually require the official detector model, keys, or verification service."
+      },
+      {
+        "question": "What is the difference between invisible watermark detection and LSB scanning?",
+        "answer": "Invisible watermark detection looks for weak statistical pixel patterns. LSB scanning checks least-significant-bit planes, channel entropy, and known payload headers. Both are experimental risk checks, not proof that hidden data is definitely present or absent."
       }
     ]
   },
@@ -81,5 +93,100 @@
     "title": "Need to remove a watermark?",
     "description": "Our free tool can remove the Gemini watermark from your images instantly.",
     "button": "Remove Watermark →"
+  },
+  "tool": {
+    "analyzing": {
+      "title": "Analyzing image...",
+      "description": "Checking for visible watermarks and AI metadata markers"
+    },
+    "error": {
+      "title": "Detection failed",
+      "fallback": "Detection failed",
+      "button": "Try Again"
+    },
+    "upload": {
+      "drop": "Drop your image here",
+      "title": "Upload image to check for AI watermarks",
+      "description": "We will check for common visible marks, C2PA signatures, AI metadata, and invisible-watermark risks.",
+      "formats": "PNG, JPG, WebP · Max 20MB",
+      "local": "100% local processing"
+    },
+    "image_alt": "Analyzed image",
+    "result": {
+      "detected": {
+        "title": "Visible Watermark Detected",
+        "description": "High-confidence Gemini watermark match ({confidence}%) at the bottom-right corner. Matched watermark size: {size}px."
+      },
+      "possible": {
+        "title": "Possible Visible Watermark",
+        "description": "Moderate Gemini watermark pattern match ({confidence}%). Review the image and metadata markers before deciding."
+      },
+      "metadata": {
+        "title": "AI Metadata Markers Found",
+        "description": "No known visible Gemini watermark was detected, but {count} metadata marker(s) were found in the file."
+      },
+      "clean": {
+        "title": "No Known Watermark Found",
+        "description": "No Gemini visible watermark or supported metadata marker was found. This does not rule out proprietary invisible watermarks such as SynthID."
+      },
+      "confidence": "Visible watermark confidence"
+    },
+    "metadata": {
+      "title": "Metadata Analysis",
+      "exif": "Exif Data",
+      "c2pa": "C2PA Signature",
+      "xmp": "XMP Metadata",
+      "iptc": "IPTC Data",
+      "found": "Found",
+      "not_found": "Not found"
+    },
+    "cta": {
+      "remove": "Remove This Watermark"
+    },
+    "reset": "Check Another Image",
+    "invisible": {
+      "title": "Experimental Invisible Watermark Signals",
+      "description": "This experimental check looks for weak pixel-statistical patterns that may be consistent with invisible watermarking or post-processing noise.",
+      "score": "Experimental signal score",
+      "risk": {
+        "low": "low signal",
+        "medium": "medium signal",
+        "elevated": "elevated signal"
+      },
+      "signals": {
+        "low_bit_balance": "Low-order color bits are unusually balanced, which can happen after watermarking, compression, or denoising.",
+        "uniform_residual": "Fine-grain residual noise appears broadly distributed across the image.",
+        "high_frequency_noise": "The image contains elevated high-frequency texture/noise that may come from watermarking or ordinary editing.",
+        "no_strong_signal": "No strong pixel-statistical invisible watermark signal was found by this heuristic."
+      },
+      "disclaimer": "Experimental only: this is not an official SynthID detector and cannot confirm or rule out SynthID. Use Google/Gemini official verification for SynthID when you need a reliable answer."
+    },
+    "lsb": {
+      "title": "LSB / Steganography Scan",
+      "description": "Checks simple known LSB-style hiding patterns by scanning bit planes, channel entropy, and common payload headers.",
+      "score": "LSB risk score",
+      "risk": {
+        "low": "low risk",
+        "medium": "medium risk",
+        "elevated": "elevated risk"
+      },
+      "channels": {
+        "red": "Red channel",
+        "green": "Green channel",
+        "blue": "Blue channel",
+        "alpha": "Alpha channel"
+      },
+      "channel_stats": "Entropy {entropy} · 1-bit ratio {ratio}%",
+      "signals": {
+        "possible_payload_header": "Possible hidden payload header was found in extracted LSB bytes.",
+        "high_lsb_entropy": "One or more channels have very high LSB entropy, which can be consistent with encrypted/compressed payloads.",
+        "balanced_lsb_distribution": "LSB 0/1 distribution is unusually balanced in at least one channel.",
+        "alpha_channel_variation": "The alpha channel contains low-bit variation that may carry hidden data in transparent images.",
+        "no_lsb_signal": "No strong LSB steganography signal was found."
+      },
+      "candidates": "Possible payload candidates",
+      "candidate_detail": "{magic} via {channelSet} / {bitOrder}, offset {offset} bytes, preview: {preview}",
+      "disclaimer": "Experimental: this can catch simple or known-format LSB payloads, but it cannot prove an image has no hidden data. JPEG compression and image editing can also distort these signals."
+    }
   }
 }

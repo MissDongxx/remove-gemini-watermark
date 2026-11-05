@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "title": "Chrome插件 - RemoveGeminiWatermark.org",
+    "description": "下载 RemoveGeminiWatermark Chrome 插件。安装浏览器插件后，可更快打开 Gemini 图片处理工具，并保持浏览器本地处理流程。"
+  },
+  "breadcrumb": "Chrome 插件",
+  "eyebrow": "浏览器插件",
+  "h1": "Gemini 图片清理 Chrome 插件",
+  "subtitle": "安装 RemoveGeminiWatermark 浏览器插件后，可以从 Chrome 弹窗快速打开去水印工具，也可以在图片上右键进入处理流程。",
+  "download": {
+    "title": "下载插件安装包",
+    "description": "当前插件以 ZIP 包形式提供，适合在 Chrome 中手动安装。",
+    "button": "下载 Chrome 插件",
+    "secondary": "使用网页工具",
+    "file": "下载 ZIP"
+  },
+  "compat": {
+    "title": "兼容 Chrome",
+    "description": "支持 Chrome 以及可加载解压扩展程序的 Chromium 内核浏览器。"
+  },
+  "install": {
+    "title": "三步安装插件",
+    "description": "下载、解压，然后在 Chrome 扩展程序页面加载文件夹。",
+    "steps": [
+      {
+        "title": "下载并解压",
+        "description": "保存 ZIP 安装包，并解压到电脑上一个固定文件夹。"
+      },
+      {
+        "title": "打开扩展程序",
+        "description": "访问 chrome://extensions，并打开右上角的开发者模式。"
+      },
+      {
+        "title": "加载已解压扩展",
+        "description": "点击“加载已解压的扩展程序”，选择刚才解压出的插件文件夹。"
+      }
+    ]
+  },
+  "features": [
+    {
+      "title": "右键图片入口",
+      "description": "浏览图片页面时，可以通过右键菜单快速打开 Gemini 去水印工具。"
+    },
+    {
+      "title": "本地优先流程",
+      "description": "插件不收集图片或个人数据，处理仍由浏览器工具完成。"
+    },
+    {
+      "title": "快速访问工具",
+      "description": "从插件弹窗打开去水印、检测、隐私政策和设置页面。"
+    }
+  ],
+  "privacy": {
+    "title": "隐私优先设计",
+    "description": "插件保持轻量，不包含远程追踪代码。",
+    "items": [
+      "无需账号",
+      "不收集支付信息",
+      "插件不发送图片分析数据",
+      "设置保存在 Chrome 本地存储"
+    ]
+  },
+  "cta": {
+    "title": "安装插件，让处理入口更顺手",
+    "description": "需要在 Chrome 中快速打开工具时使用插件；也可以随时继续使用网页版本。",
+    "download": "下载插件",
+    "privacy": "查看隐私政策"
+  }
+}

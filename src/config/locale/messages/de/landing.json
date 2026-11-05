@@ -19,14 +19,14 @@
           "icon": "Command"
         },
         {
-          "title": "Funktionen",
-          "url": "/#features",
-          "icon": "Sparkles"
+          "title": "Plugin",
+          "url": "/plugins",
+          "icon": "Puzzle"
         },
         {
-          "title": "Preise",
-          "url": "/#pricing",
-          "icon": "DollarSign"
+          "title": "KI-Wasserzeichen prüfen",
+          "url": "/tools/detector",
+          "icon": "SearchCheck"
         },
         {
           "title": "Blog",
@@ -76,8 +76,8 @@
               "target": "_self"
             },
             {
-              "title": "Alle Funktionen",
-              "url": "/#features",
+              "title": "Chrome Plugin",
+              "url": "/plugins",
               "target": "_self"
             }
           ]
@@ -85,11 +85,6 @@
         {
           "title": "Produkt",
           "children": [
-            {
-              "title": "Preise",
-              "url": "/#pricing",
-              "target": "_self"
-            },
             {
               "title": "Blog",
               "url": "/blog",

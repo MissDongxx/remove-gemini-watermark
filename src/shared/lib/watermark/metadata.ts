@@ -33,15 +33,19 @@ export async function analyzeMetadata(file: File): Promise<MetadataInfo> {
   if (type === 'jpeg') {
     analyzeJPEG(view, bytes, result);
   } else if (type === 'png') {
-    analyzePNG(view, bytes, result);
+    await analyzePNG(view, bytes, result);
   } else if (type === 'webp') {
     analyzeWebP(view, bytes, result);
   }
 
+  scanGenericProvenanceMarkers(bytes, result);
+
   return result;
 }
 
-function detectFileType(bytes: Uint8Array): 'jpeg' | 'png' | 'webp' | 'unknown' {
+function detectFileType(
+  bytes: Uint8Array
+): 'jpeg' | 'png' | 'webp' | 'unknown' {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return 'jpeg';
   }
@@ -94,6 +98,7 @@ function analyzeJPEG(
 
     if (offset + 4 > bytes.length) break;
     const length = view.getUint16(offset + 2, false);
+    if (length < 2 || offset + 2 + length > bytes.length) break;
 
     if (marker === 0xe1) {
       // APP1 — could be Exif or XMP
@@ -109,7 +114,7 @@ function analyzeJPEG(
         segmentData[4] === 0x00
       ) {
         result.hasExif = true;
-        result.details.push('Exif data found (camera/GPS info)');
+        pushDetail(result, 'Exif data found (camera/GPS info)');
 
         // Check for C2PA in Exif/XMP
         const text = new TextDecoder('utf-8', { fatal: false }).decode(
@@ -121,7 +126,7 @@ function analyzeJPEG(
           text.includes('JUMBF')
         ) {
           result.hasC2PA = true;
-          result.details.push('C2PA manifest found');
+          pushDetail(result, 'C2PA manifest found');
         }
       }
 
@@ -132,7 +137,7 @@ function analyzeJPEG(
       if (xmpText.includes('x:xmpmeta') || xmpText.includes('<?xpacket')) {
         result.hasXMP = true;
         if (!result.details.some((d) => d.includes('XMP'))) {
-          result.details.push('XMP metadata found');
+          pushDetail(result, 'XMP metadata found');
         }
 
         // Check XMP for C2PA
@@ -144,9 +149,19 @@ function analyzeJPEG(
         ) {
           if (!result.hasC2PA) {
             result.hasC2PA = true;
-            result.details.push('C2PA manifest found in XMP');
+            pushDetail(result, 'C2PA manifest found in XMP');
           }
         }
+      }
+    }
+
+    if (marker === 0xeb) {
+      // APP11 is commonly used for JPEG JUMBF/C2PA boxes.
+      const segmentData = bytes.slice(offset + 4, offset + 2 + length);
+      const text = decodeBytes(segmentData);
+      if (hasC2PAMarker(text)) {
+        result.hasC2PA = true;
+        pushDetail(result, 'C2PA/JUMBF manifest found in JPEG APP11');
       }
     }
 
@@ -158,7 +173,7 @@ function analyzeJPEG(
       );
       if (text.includes('Photoshop') || text.includes('8BIM')) {
         result.hasIPTC = true;
-        result.details.push('IPTC data found (captions/credits)');
+        pushDetail(result, 'IPTC data found (captions/credits)');
       }
     }
 
@@ -169,11 +184,11 @@ function analyzeJPEG(
 /**
  * PNG parsing: scan tEXt/iTXt chunks for XMP/C2PA.
  */
-function analyzePNG(
+async function analyzePNG(
   view: DataView,
   bytes: Uint8Array,
   result: MetadataInfo
-): void {
+): Promise<void> {
   let offset = 8; // Skip PNG signature
 
   while (offset < bytes.length - 8) {
@@ -185,24 +200,29 @@ function analyzePNG(
       bytes[offset + 7]
     );
 
+    if (offset + 12 + chunkLength > bytes.length) break;
+
     const chunkData = bytes.slice(offset + 8, offset + 8 + chunkLength);
 
+    if (chunkType === 'caBX' || chunkType === 'c2pa') {
+      result.hasC2PA = true;
+      pushDetail(result, 'C2PA manifest chunk found in PNG');
+    }
+
     if (chunkType === 'tEXt' || chunkType === 'iTXt' || chunkType === 'zTXt') {
-      const text = new TextDecoder('utf-8', { fatal: false }).decode(chunkData);
+      const text =
+        chunkType === 'zTXt'
+          ? await decodeCompressedPngText(chunkData)
+          : decodeBytes(chunkData);
 
       if (text.includes('XML:com.adobe.xmp') || text.includes('x:xmpmeta')) {
         result.hasXMP = true;
-        result.details.push('XMP metadata found in PNG');
+        pushDetail(result, 'XMP metadata found in PNG');
       }
 
-      if (
-        text.includes('c2pa') ||
-        text.includes('C2PA') ||
-        text.includes('JUMBF') ||
-        text.includes('contentauth')
-      ) {
+      if (hasC2PAMarker(text)) {
         result.hasC2PA = true;
-        result.details.push('C2PA manifest found in PNG');
+        pushDetail(result, 'C2PA manifest found in PNG');
       }
 
       // PNG tEXt can also contain Exif-like metadata
@@ -211,7 +231,7 @@ function analyzePNG(
         text.startsWith('Raw profile type APP1')
       ) {
         result.hasExif = true;
-        result.details.push('Exif data found in PNG');
+        pushDetail(result, 'Exif data found in PNG');
       }
     }
 
@@ -237,33 +257,92 @@ function analyzeWebP(
       bytes[offset + 2],
       bytes[offset + 3]
     );
-    const chunkLength =
-      view.getUint32(offset + 4, true); // WebP is little-endian
+    const chunkLength = view.getUint32(offset + 4, true); // WebP is little-endian
+    if (offset + 8 + chunkLength > bytes.length) break;
+
     const chunkData = bytes.slice(offset + 8, offset + 8 + chunkLength);
 
     if (chunkType === 'XMP ') {
       result.hasXMP = true;
-      result.details.push('XMP metadata found in WebP');
+      pushDetail(result, 'XMP metadata found in WebP');
 
-      const text = new TextDecoder('utf-8', { fatal: false }).decode(chunkData);
-      if (
-        text.includes('c2pa') ||
-        text.includes('C2PA') ||
-        text.includes('JUMBF') ||
-        text.includes('contentauth')
-      ) {
+      const text = decodeBytes(chunkData);
+      if (hasC2PAMarker(text)) {
         result.hasC2PA = true;
-        result.details.push('C2PA manifest found in WebP');
+        pushDetail(result, 'C2PA manifest found in WebP');
       }
+    }
+
+    if (chunkType === 'C2PA') {
+      result.hasC2PA = true;
+      pushDetail(result, 'C2PA manifest chunk found in WebP');
     }
 
     if (chunkType === 'EXIF') {
       result.hasExif = true;
-      result.details.push('Exif data found in WebP');
+      pushDetail(result, 'Exif data found in WebP');
     }
 
     // WebP chunks are padded to even size
     const paddedLength = chunkLength % 2 === 0 ? chunkLength : chunkLength + 1;
     offset += 8 + paddedLength;
+  }
+}
+
+function decodeBytes(bytes: Uint8Array): string {
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+}
+
+function hasC2PAMarker(text: string): boolean {
+  return /c2pa|jumbf|contentauth|content credentials/i.test(text);
+}
+
+function pushDetail(result: MetadataInfo, detail: string): void {
+  if (!result.details.includes(detail)) {
+    result.details.push(detail);
+  }
+}
+
+async function decodeCompressedPngText(bytes: Uint8Array): Promise<string> {
+  const nullIndex = bytes.indexOf(0);
+  if (nullIndex < 0 || nullIndex + 2 >= bytes.length) return decodeBytes(bytes);
+
+  const compressionMethod = bytes[nullIndex + 1];
+  if (compressionMethod !== 0) return decodeBytes(bytes);
+
+  const keyword = decodeBytes(bytes.slice(0, nullIndex));
+  const compressed = bytes.slice(nullIndex + 2);
+
+  try {
+    const inflated = await inflateZlib(compressed);
+    return `${keyword}\0${decodeBytes(inflated)}`;
+  } catch {
+    return decodeBytes(bytes);
+  }
+}
+
+async function inflateZlib(bytes: Uint8Array): Promise<Uint8Array> {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('DecompressionStream is unavailable');
+  }
+
+  const buffer = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength
+  ) as ArrayBuffer;
+  const stream = new Blob([buffer])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function scanGenericProvenanceMarkers(
+  bytes: Uint8Array,
+  result: MetadataInfo
+): void {
+  const text = decodeBytes(bytes);
+  if (hasC2PAMarker(text)) {
+    result.hasC2PA = true;
+    pushDetail(result, 'C2PA/JUMBF marker found in file');
   }
 }

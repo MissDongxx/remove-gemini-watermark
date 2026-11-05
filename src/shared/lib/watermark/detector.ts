@@ -7,15 +7,27 @@
  */
 
 import { getAlphaMap } from './alpha-map';
-import type { DetectionResult, WatermarkType, DetectionConfidence } from './types';
+import type {
+  DetectionConfidence,
+  DetectionResult,
+  InvisibleWatermarkHeuristicResult,
+  InvisibleWatermarkRisk,
+  InvisibleWatermarkSignal,
+  LsbChannelStats,
+  LsbPayloadCandidate,
+  LsbSteganographyResult,
+  LsbSteganographyRisk,
+  LsbSteganographySignal,
+  WatermarkType,
+} from './types';
 
 /** Watermark candidate sizes with their default margins (right-bottom corner) */
 const SIZE_CANDIDATES = [
   { size: 128, margin: 80 },
-  { size: 96,  margin: 64 },
-  { size: 72,  margin: 48 },
-  { size: 48,  margin: 32 },
-  { size: 32,  margin: 16 },
+  { size: 96, margin: 64 },
+  { size: 72, margin: 48 },
+  { size: 48, margin: 32 },
+  { size: 32, margin: 16 },
 ];
 
 /** Pixel offsets to scan around the nominal position (handles slight misalignment) */
@@ -61,8 +73,20 @@ export async function detectWatermark(
 
         const regionData = ctx.getImageData(x0, y0, size, size);
         // Sample surrounding background for adaptive comparison
-        const bgBrightness = sampleBackgroundBrightness(ctx, x0, y0, size, width, height);
-        const confidence = matchAlphaPattern(regionData, alphaMap, size, bgBrightness);
+        const bgBrightness = sampleBackgroundBrightness(
+          ctx,
+          x0,
+          y0,
+          size,
+          width,
+          height
+        );
+        const confidence = matchAlphaPattern(
+          regionData,
+          alphaMap,
+          size,
+          bgBrightness
+        );
 
         candidates.push({ size, margin, confidence, offsetX: dx, offsetY: dy });
       }
@@ -92,6 +116,378 @@ export async function detectWatermark(
       : null,
     details: buildDetails(best, width, height),
   };
+}
+
+/**
+ * Experimental invisible watermark signal analysis.
+ *
+ * This does not detect SynthID directly. Proprietary statistical watermarks
+ * need the original detector/model or keys. The heuristic below only surfaces
+ * weak pixel-statistical signals that can also be caused by compression,
+ * sharpening, denoising, upscaling, or ordinary camera/image noise.
+ */
+export function analyzeInvisibleWatermarkHeuristics(
+  canvas: OffscreenCanvas
+): InvisibleWatermarkHeuristicResult {
+  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d')!;
+  const maxSide = 384;
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const sampleWidth = Math.max(1, Math.round(width * scale));
+  const sampleHeight = Math.max(1, Math.round(height * scale));
+
+  const sampleCanvas = new OffscreenCanvas(sampleWidth, sampleHeight);
+  const sampleCtx = sampleCanvas.getContext('2d')!;
+  sampleCtx.drawImage(canvas, 0, 0, sampleWidth, sampleHeight);
+
+  const pixels = sampleCtx.getImageData(0, 0, sampleWidth, sampleHeight).data;
+  const luma = new Float32Array(sampleWidth * sampleHeight);
+
+  let lsbOnes = 0;
+  let lsbCount = 0;
+  for (let i = 0, p = 0; i < pixels.length; i += 4, p++) {
+    const r = pixels[i];
+    const g = pixels[i + 1];
+    const b = pixels[i + 2];
+    luma[p] = 0.299 * r + 0.587 * g + 0.114 * b;
+    lsbOnes += (r & 1) + (g & 1) + (b & 1);
+    lsbCount += 3;
+  }
+
+  const lsbRatio = lsbCount > 0 ? lsbOnes / lsbCount : 0.5;
+  const lsbBalanceScore = 1 - Math.min(1, Math.abs(lsbRatio - 0.5) / 0.08);
+
+  let residualTotal = 0;
+  let residualCount = 0;
+  const blockSize = 16;
+  const blockResiduals: number[] = [];
+
+  for (let y = 1; y < sampleHeight - 1; y++) {
+    let blockSum = 0;
+    let blockCount = 0;
+
+    for (let x = 1; x < sampleWidth - 1; x++) {
+      const idx = y * sampleWidth + x;
+      const neighborAvg =
+        (luma[idx - 1] +
+          luma[idx + 1] +
+          luma[idx - sampleWidth] +
+          luma[idx + sampleWidth]) /
+        4;
+      const residual = Math.abs(luma[idx] - neighborAvg);
+      residualTotal += residual;
+      residualCount++;
+      blockSum += residual;
+      blockCount++;
+
+      if (x % blockSize === blockSize - 1 && blockCount > 0) {
+        blockResiduals.push(blockSum / blockCount);
+        blockSum = 0;
+        blockCount = 0;
+      }
+    }
+
+    if (y % blockSize !== blockSize - 1 && blockCount > 0) {
+      blockResiduals.push(blockSum / blockCount);
+    }
+  }
+
+  const avgResidual = residualCount > 0 ? residualTotal / residualCount : 0;
+  const highFrequencyScore = Math.min(1, avgResidual / 18);
+  const residualUniformityScore = getUniformityScore(blockResiduals);
+
+  const score =
+    lsbBalanceScore * 0.28 +
+    residualUniformityScore * 0.42 +
+    highFrequencyScore * 0.3;
+
+  const signals: InvisibleWatermarkSignal[] = [];
+  if (lsbBalanceScore > 0.82) signals.push('low_bit_balance');
+  if (residualUniformityScore > 0.72) signals.push('uniform_residual');
+  if (highFrequencyScore > 0.5) signals.push('high_frequency_noise');
+  if (signals.length === 0) signals.push('no_strong_signal');
+
+  return {
+    score: Math.max(0, Math.min(1, score)),
+    risk: getInvisibleRisk(score, signals),
+    signals,
+    sampleCount: sampleWidth * sampleHeight,
+  };
+}
+
+function getUniformityScore(values: number[]): number {
+  if (values.length < 2) return 0;
+
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  if (mean <= 0) return 0;
+
+  const variance =
+    values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
+  const coefficientOfVariation = Math.sqrt(variance) / mean;
+
+  return 1 - Math.min(1, coefficientOfVariation / 1.2);
+}
+
+function getInvisibleRisk(
+  score: number,
+  signals: InvisibleWatermarkSignal[]
+): InvisibleWatermarkRisk {
+  const signalCount = signals.filter(
+    (signal) => signal !== 'no_strong_signal'
+  ).length;
+
+  if (score >= 0.7 && signalCount >= 2) return 'elevated';
+  if (score >= 0.45 && signalCount >= 1) return 'medium';
+  return 'low';
+}
+
+/**
+ * Experimental LSB steganography analysis inspired by zsteg/StegExpose-style
+ * browser-friendly checks. This is useful for simple, known-format LSB payloads
+ * in decoded image pixels, but it is not a universal steganalysis classifier.
+ */
+export function analyzeLsbSteganography(
+  canvas: OffscreenCanvas
+): LsbSteganographyResult {
+  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d')!;
+  const maxSide = 512;
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const sampleWidth = Math.max(1, Math.round(width * scale));
+  const sampleHeight = Math.max(1, Math.round(height * scale));
+
+  const sampleCanvas = new OffscreenCanvas(sampleWidth, sampleHeight);
+  const sampleCtx = sampleCanvas.getContext('2d')!;
+  sampleCtx.drawImage(canvas, 0, 0, sampleWidth, sampleHeight);
+  const pixels = sampleCtx.getImageData(0, 0, sampleWidth, sampleHeight).data;
+
+  const channelStats = getLsbChannelStats(pixels);
+  const candidates = findLsbPayloadCandidates(pixels);
+
+  const maxEntropy = Math.max(...channelStats.map((stat) => stat.entropy), 0);
+  const maxBalance = Math.max(
+    ...channelStats.map(
+      (stat) => 1 - Math.min(1, Math.abs(stat.oneRatio - 0.5) / 0.08)
+    ),
+    0
+  );
+  const alphaStat = channelStats.find((stat) => stat.channel === 'alpha');
+  const alphaSignal = Boolean(
+    alphaStat && alphaStat.bitCount > 0 && alphaStat.entropy > 0.65
+  );
+
+  const signals: LsbSteganographySignal[] = [];
+  if (candidates.length > 0) signals.push('possible_payload_header');
+  if (maxEntropy > 0.96) signals.push('high_lsb_entropy');
+  if (maxBalance > 0.85) signals.push('balanced_lsb_distribution');
+  if (alphaSignal) signals.push('alpha_channel_variation');
+  if (signals.length === 0) signals.push('no_lsb_signal');
+
+  const candidateScore = Math.min(1, candidates.length * 0.45);
+  const statisticalScore = maxEntropy * 0.32 + maxBalance * 0.28;
+  const alphaScore = alphaSignal ? 0.12 : 0;
+  const score = Math.min(1, candidateScore + statisticalScore + alphaScore);
+
+  return {
+    score,
+    risk: getLsbRisk(score, candidates, signals),
+    signals,
+    channelStats,
+    candidates,
+  };
+}
+
+function getLsbChannelStats(pixels: Uint8ClampedArray): LsbChannelStats[] {
+  const definitions: Array<{
+    channel: LsbChannelStats['channel'];
+    offset: number;
+  }> = [
+    { channel: 'red', offset: 0 },
+    { channel: 'green', offset: 1 },
+    { channel: 'blue', offset: 2 },
+    { channel: 'alpha', offset: 3 },
+  ];
+
+  return definitions.map(({ channel, offset }) => {
+    let ones = 0;
+    let bitCount = 0;
+    let alphaVaries = false;
+
+    for (let i = offset; i < pixels.length; i += 4) {
+      if (channel === 'alpha' && pixels[i] === 255) continue;
+      if (channel === 'alpha') alphaVaries = true;
+      ones += pixels[i] & 1;
+      bitCount++;
+    }
+
+    if (channel === 'alpha' && !alphaVaries) {
+      return { channel, bitCount: 0, oneRatio: 0, entropy: 0 };
+    }
+
+    const oneRatio = bitCount > 0 ? ones / bitCount : 0;
+    return {
+      channel,
+      bitCount,
+      oneRatio,
+      entropy: getBinaryEntropy(oneRatio),
+    };
+  });
+}
+
+function findLsbPayloadCandidates(
+  pixels: Uint8ClampedArray
+): LsbPayloadCandidate[] {
+  const channelSets: Array<{ name: string; offsets: number[] }> = [
+    { name: 'rgb', offsets: [0, 1, 2] },
+    { name: 'rgba', offsets: [0, 1, 2, 3] },
+    { name: 'bgr', offsets: [2, 1, 0] },
+    { name: 'red', offsets: [0] },
+    { name: 'green', offsets: [1] },
+    { name: 'blue', offsets: [2] },
+    { name: 'alpha', offsets: [3] },
+  ];
+  const candidates: LsbPayloadCandidate[] = [];
+
+  for (const channelSet of channelSets) {
+    for (const bitOrder of ['lsb-first', 'msb-first'] as const) {
+      const bytes = extractLsbBytes(pixels, channelSet.offsets, bitOrder, 4096);
+      const matches = findMagicMatches(bytes);
+      for (const match of matches) {
+        candidates.push({
+          channelSet: channelSet.name,
+          bitOrder,
+          magic: match.magic,
+          offsetBytes: match.offsetBytes,
+          preview: getAsciiPreview(bytes, match.offsetBytes),
+        });
+      }
+    }
+  }
+
+  return dedupeLsbCandidates(candidates).slice(0, 8);
+}
+
+function extractLsbBytes(
+  pixels: Uint8ClampedArray,
+  offsets: number[],
+  bitOrder: 'lsb-first' | 'msb-first',
+  maxBytes: number
+): Uint8Array {
+  const bytes = new Uint8Array(maxBytes);
+  let byte = 0;
+  let bitIndex = 0;
+  let byteIndex = 0;
+
+  for (
+    let pixelIndex = 0;
+    pixelIndex < pixels.length && byteIndex < maxBytes;
+    pixelIndex += 4
+  ) {
+    for (const offset of offsets) {
+      if (byteIndex >= maxBytes) break;
+      const bit = pixels[pixelIndex + offset] & 1;
+      if (bitOrder === 'lsb-first') {
+        byte |= bit << bitIndex;
+      } else {
+        byte = (byte << 1) | bit;
+      }
+
+      bitIndex++;
+      if (bitIndex === 8) {
+        bytes[byteIndex] = byte;
+        byteIndex++;
+        byte = 0;
+        bitIndex = 0;
+      }
+    }
+  }
+
+  return bytes.slice(0, byteIndex);
+}
+
+function findMagicMatches(
+  bytes: Uint8Array
+): Array<{ magic: string; offsetBytes: number }> {
+  const signatures: Array<{ magic: string; bytes: number[] | string }> = [
+    { magic: 'PNG image payload', bytes: [0x89, 0x50, 0x4e, 0x47] },
+    { magic: 'JPEG image payload', bytes: [0xff, 0xd8, 0xff] },
+    { magic: 'GIF image payload', bytes: 'GIF8' },
+    { magic: 'ZIP/OpenXML payload', bytes: [0x50, 0x4b, 0x03, 0x04] },
+    { magic: 'GZip payload', bytes: [0x1f, 0x8b] },
+    { magic: 'PDF payload', bytes: '%PDF' },
+    { magic: '7-Zip payload', bytes: [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c] },
+    { magic: 'RAR payload', bytes: 'Rar!' },
+    { magic: 'OpenStego marker', bytes: 'OPENSTEGO' },
+    { magic: 'OpenStego marker', bytes: 'OpenStego' },
+  ];
+
+  const matches: Array<{ magic: string; offsetBytes: number }> = [];
+  const maxOffset = Math.min(bytes.length, 512);
+
+  for (const signature of signatures) {
+    const pattern =
+      typeof signature.bytes === 'string'
+        ? Array.from(signature.bytes).map((char) => char.charCodeAt(0))
+        : signature.bytes;
+
+    for (let offset = 0; offset <= maxOffset - pattern.length; offset++) {
+      let matched = true;
+      for (let i = 0; i < pattern.length; i++) {
+        if (bytes[offset + i] !== pattern[i]) {
+          matched = false;
+          break;
+        }
+      }
+      if (matched) {
+        matches.push({ magic: signature.magic, offsetBytes: offset });
+        break;
+      }
+    }
+  }
+
+  return matches;
+}
+
+function dedupeLsbCandidates(
+  candidates: LsbPayloadCandidate[]
+): LsbPayloadCandidate[] {
+  const seen = new Set<string>();
+  return candidates.filter((candidate) => {
+    const key = `${candidate.channelSet}:${candidate.bitOrder}:${candidate.magic}:${candidate.offsetBytes}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function getAsciiPreview(bytes: Uint8Array, offset: number): string {
+  const previewBytes = bytes.slice(offset, offset + 48);
+  return Array.from(previewBytes)
+    .map((byte) =>
+      byte >= 32 && byte <= 126 ? String.fromCharCode(byte) : '.'
+    )
+    .join('');
+}
+
+function getBinaryEntropy(oneRatio: number): number {
+  if (oneRatio <= 0 || oneRatio >= 1) return 0;
+  return (
+    -oneRatio * Math.log2(oneRatio) - (1 - oneRatio) * Math.log2(1 - oneRatio)
+  );
+}
+
+function getLsbRisk(
+  score: number,
+  candidates: LsbPayloadCandidate[],
+  signals: LsbSteganographySignal[]
+): LsbSteganographyRisk {
+  if (candidates.length > 0) return 'elevated';
+  const signalCount = signals.filter(
+    (signal) => signal !== 'no_lsb_signal'
+  ).length;
+  if (score >= 0.72 && signalCount >= 2) return 'elevated';
+  if (score >= 0.5 && signalCount >= 1) return 'medium';
+  return 'low';
 }
 
 /**
@@ -128,7 +524,8 @@ function sampleBackgroundBrightness(
   if (sampleH > 0) {
     const data = ctx.getImageData(x0, sampleY, size, sampleH);
     for (let i = 0; i < data.data.length; i += 4) {
-      totalBrightness += (data.data[i] + data.data[i + 1] + data.data[i + 2]) / 3;
+      totalBrightness +=
+        (data.data[i] + data.data[i + 1] + data.data[i + 2]) / 3;
       count++;
     }
   }
@@ -139,7 +536,8 @@ function sampleBackgroundBrightness(
   if (sampleW > 0) {
     const data = ctx.getImageData(sampleX, y0, sampleW, size);
     for (let i = 0; i < data.data.length; i += 4) {
-      totalBrightness += (data.data[i] + data.data[i + 1] + data.data[i + 2]) / 3;
+      totalBrightness +=
+        (data.data[i] + data.data[i + 1] + data.data[i + 2]) / 3;
       count++;
     }
   }
@@ -182,10 +580,7 @@ function matchAlphaPattern(
     const expectedElevation = expectedAlpha * (255 - bgBrightness) * 0.4;
     const minBrightness = bgBrightness + expectedElevation;
 
-    if (
-      brightness >= minBrightness &&
-      brightness <= 255
-    ) {
+    if (brightness >= minBrightness && brightness <= 255) {
       matchScore++;
     }
 
@@ -202,7 +597,13 @@ function getConfidenceLevel(confidence: number): DetectionConfidence {
 }
 
 function buildDetails(
-  best: { size: number; margin: number; confidence: number; offsetX: number; offsetY: number },
+  best: {
+    size: number;
+    margin: number;
+    confidence: number;
+    offsetX: number;
+    offsetY: number;
+  },
   width: number,
   height: number
 ): string {
@@ -213,9 +614,10 @@ function buildDetails(
   const size = best.size;
   const percentage = Math.round(best.confidence * 100);
   const level = best.confidence > 0.7 ? 'High' : 'Moderate';
-  const offsetInfo = (best.offsetX !== 0 || best.offsetY !== 0)
-    ? ` (offset: ${best.offsetX},${best.offsetY})`
-    : '';
+  const offsetInfo =
+    best.offsetX !== 0 || best.offsetY !== 0
+      ? ` (offset: ${best.offsetX},${best.offsetY})`
+      : '';
 
   return (
     `${level} confidence (${percentage}%) match for Gemini watermark pattern ` +

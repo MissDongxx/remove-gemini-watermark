@@ -92,7 +92,8 @@ export function UploadZone({
         ctx.drawImage(bitmap, 0, 0);
         bitmap.close();
 
-        // Run watermark removal and hidden payload neutralization
+        // Run detail-preserving watermark removal. Metadata is stripped when
+        // the browser exports a fresh PNG blob below.
         await removePlatformWatermarks(canvas);
 
         // Convert result to blob for download

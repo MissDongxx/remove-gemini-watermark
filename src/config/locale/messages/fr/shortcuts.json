@@ -13,7 +13,7 @@
   "or_text": "ou",
   "api_key_title": "Obtenir votre clé API",
   "api_key_description": "Connectez-vous, achetez des crédits et générez une clé API pour un usage illimité.",
-  "api_key_skip_hint": "Les utilisateurs gratuits ont droit à 5 images/jour.",
+  "api_key_skip_hint": "Les utilisateurs gratuits ont un usage illimité.",
   "api_key_button": "Accéder aux clés API",
   "sign_in_button": "Se connecter",
   "personal_url_title": "Votre URL personnelle",
@@ -47,7 +47,7 @@
   },
   "notes_title": "Remarques importantes",
   "notes": {
-    "note1_before": "Les utilisateurs gratuits ont droit à 5 images/jour. ",
+    "note1_before": "Les utilisateurs gratuits ont un usage illimité. ",
     "note1_link": "Acheter des crédits",
     "note1_after": " pour un usage illimité.",
     "note2": "Seules les images originales générées par Gemini sont prises en charge. Les images non-Gemini ne seront pas détectées.",

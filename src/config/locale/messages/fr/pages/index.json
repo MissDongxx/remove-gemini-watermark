@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "Supprimer le watermark Gemini - RemoveGeminiWatermark.org",
+    "description": "Supprimez le watermark Gemini dans votre navigateur. Effacez la marque IA visible et les métadonnées localement, sans téléverser l'image.",
+    "keywords": "supprimer watermark Gemini, remover watermark Gemini"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,6 +19,7 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
+        "heading_level": "h1",
         "title": "Supprimer le Filigrane IA des Images Gemini",
         "label": "Outil en Ligne Gratuit",
         "description": "Téléchargez votre image générée par IA et supprimez le filigrane Gemini instantanément. Traitement 100% local — vos images ne quittent jamais votre appareil.",
@@ -55,13 +59,6 @@
             "url": "/tools/gemini",
             "target": "_self",
             "variant": "default"
-          },
-          {
-            "title": "Voir les Tarifs",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
           },
           {
             "title": "Raccourci iOS",
@@ -249,11 +246,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "Voir les Tarifs",
-            "url": "/#pricing",
+            "title": "Détecteur IA",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "Raccourci iOS",

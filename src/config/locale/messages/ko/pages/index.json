@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "Gemini 워터마크 제거 - RemoveGeminiWatermark.org",
+    "description": "브라우저에서 Gemini 워터마크를 제거하세요. 이미지를 업로드하지 않고 보이는 AI 표시와 메타데이터를 로컬에서 정리합니다.",
+    "keywords": "Gemini 워터마크 제거, Gemini watermark remover"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,6 +19,7 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
+        "heading_level": "h1",
         "title": "제미니 이미지에서 AI 워터마크 제거",
         "label": "무료 온라인 도구",
         "description": "AI 생성 이미지를 업로드하고 제미니 워터마크를 즉시 제거하세요. 100% 로컬 처리 — 이미지가 기기를 떠나지 않습니다.",
@@ -39,13 +43,6 @@
             "url": "/tools/gemini",
             "target": "_self",
             "variant": "default"
-          },
-          {
-            "title": "가격 보기",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
           },
           {
             "title": "iOS 단축어",
@@ -249,11 +246,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "가격 보기",
-            "url": "/#pricing",
+            "title": "AI 워터마크 감지",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "iOS 단축어",

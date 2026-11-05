@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "ลบลายน้ำ Gemini - RemoveGeminiWatermark.org",
+    "description": "ลบลายน้ำ Gemini ในเบราว์เซอร์ ทำความสะอาดเครื่องหมาย AI ที่มองเห็นและเมทาดาทาแบบในเครื่อง โดยไม่ต้องอัปโหลดรูปภาพ",
+    "keywords": "ลบลายน้ำ Gemini, Gemini watermark remover"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,6 +19,7 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
+        "heading_level": "h1",
         "title": "ลบลายน้ำ AI ออกจากรูปภาพ Gemini",
         "label": "เครื่องมือออนไลน์ฟรี",
         "description": "อัปโหลดรูปภาพที่สร้างโดย AI และลบลายน้ำ Gemini ได้ทันที ประมวลผลในเครื่อง 100% รูปภาพของคุณจะไม่ถูกส่งออกไปนอกเครื่อง",
@@ -39,13 +43,6 @@
             "url": "/tools/gemini",
             "target": "_self",
             "variant": "default"
-          },
-          {
-            "title": "ดูราคา",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
           },
           {
             "title": "ทางลัด iOS",
@@ -249,11 +246,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "ดูราคา",
-            "url": "/#pricing",
+            "title": "ตรวจจับลายน้ำ AI",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "ทางลัด iOS",

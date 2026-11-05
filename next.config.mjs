@@ -22,7 +22,11 @@ const syncInflateFix = resolve(
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: process.env.VERCEL ? undefined : 'standalone',
+  output:
+    process.env.NODE_ENV === 'development' || process.env.VERCEL
+      ? undefined
+      : 'standalone',
+  outputFileTracingRoot: import.meta.dirname,
   reactStrictMode: false,
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   serverExternalPackages: ['@libsql/client', '@libsql/isomorphic-ws'],
@@ -71,16 +75,15 @@ const nextConfig = {
     return config;
   },
   turbopack: {
+    root: import.meta.dirname,
     resolveAlias: {
       'pngjs/lib/sync-inflate': syncInflateFix,
     },
   },
   experimental: {
-    turbopackFileSystemCacheForDev: true,
     // Disable mdxRs for Vercel deployment compatibility with fumadocs-mdx
     ...(process.env.VERCEL ? {} : { mdxRs: true }),
   },
-  reactCompiler: true,
 };
 
 export default withBundleAnalyzer(withNextIntl(withMDX(nextConfig)));

@@ -1,18 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 
 import { LazyImage, SmartIcon } from '@/shared/blocks/common';
-import { BeforeAfter } from '@/shared/components/watermark/BeforeAfter';
 import { BorderBeam } from '@/shared/components/magicui/border-beam';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/shared/components/ui/accordion';
 import { ScrollAnimation } from '@/shared/components/ui/scroll-animation';
+import { BeforeAfter } from '@/shared/components/watermark/BeforeAfter';
 import { cn } from '@/shared/lib/utils';
 import { Section } from '@/shared/types/blocks/landing';
 
@@ -24,6 +19,7 @@ export function FeaturesAccordion({
   className?: string;
 }) {
   const [activeItem, setActiveItem] = useState<string>('item-1');
+  const sectionId = section.id || 'features-accordion';
 
   const images: any = {};
   section.items?.forEach((item, idx) => {
@@ -59,26 +55,45 @@ export function FeaturesAccordion({
         {/* grid: clamp min-w-0 and fix px padding/breakpoints */}
         <div className="grid min-w-0 gap-12 sm:px-6 md:grid-cols-2 lg:gap-20 lg:px-0">
           <ScrollAnimation delay={0.1} direction="left">
-            <Accordion
-              type="single"
-              value={activeItem}
-              onValueChange={(value) => setActiveItem(value as string)}
-              className="w-full"
-            >
+            <div className="w-full">
               {section.items?.map((item, idx) => (
-                <AccordionItem value={`item-${idx + 1}`} key={idx}>
-                  <AccordionTrigger>
-                    <div className="flex items-center gap-2 text-base">
+                <div
+                  className="border-b last:border-b-0"
+                  key={item.title || idx}
+                >
+                  <button
+                    type="button"
+                    id={`${sectionId}-trigger-${idx}`}
+                    aria-controls={`${sectionId}-panel-${idx}`}
+                    aria-expanded={activeItem === `item-${idx + 1}`}
+                    className="focus-visible:border-ring focus-visible:ring-ring/50 flex w-full cursor-pointer items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:ring-[3px]"
+                    onClick={() => setActiveItem(`item-${idx + 1}`)}
+                  >
+                    <span className="flex items-center gap-2 text-base">
                       {item.icon && (
                         <SmartIcon name={item.icon as string} size={24} />
                       )}
                       {item.title}
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent>{item.description}</AccordionContent>
-                </AccordionItem>
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        'text-muted-foreground size-4 shrink-0 translate-y-0.5 transition-transform duration-200',
+                        activeItem === `item-${idx + 1}` && 'rotate-180'
+                      )}
+                    />
+                  </button>
+                  <div
+                    id={`${sectionId}-panel-${idx}`}
+                    role="region"
+                    aria-labelledby={`${sectionId}-trigger-${idx}`}
+                    hidden={activeItem !== `item-${idx + 1}`}
+                    className="text-muted-foreground pt-0 pb-4 text-sm"
+                  >
+                    {item.description}
+                  </div>
+                </div>
               ))}
-            </Accordion>
+            </div>
           </ScrollAnimation>
 
           <ScrollAnimation delay={0.2} direction="right">

@@ -19,14 +19,14 @@
           "icon": "Command"
         },
         {
-          "title": "기능",
-          "url": "/#features",
-          "icon": "Sparkles"
+          "title": "Plugin",
+          "url": "/plugins",
+          "icon": "Puzzle"
         },
         {
-          "title": "가격",
-          "url": "/#pricing",
-          "icon": "DollarSign"
+          "title": "AI 워터마크 감지",
+          "url": "/tools/detector",
+          "icon": "SearchCheck"
         },
         {
           "title": "블로그",
@@ -76,8 +76,8 @@
               "target": "_self"
             },
             {
-              "title": "모든 기능",
-              "url": "/#features",
+              "title": "Chrome Plugin",
+              "url": "/plugins",
               "target": "_self"
             }
           ]
@@ -85,11 +85,6 @@
         {
           "title": "제품",
           "children": [
-            {
-              "title": "가격",
-              "url": "/#pricing",
-              "target": "_self"
-            },
             {
               "title": "블로그",
               "url": "/blog",

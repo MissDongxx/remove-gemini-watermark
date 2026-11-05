@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "Remover marca d'água Gemini - RemoveGeminiWatermark.org",
+    "description": "Remova a marca d'água Gemini no navegador. Limpe a marca visível de IA e os metadados localmente, sem enviar sua imagem.",
+    "keywords": "remover marca d'água Gemini, Gemini watermark remover"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,6 +19,7 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
+        "heading_level": "h1",
         "title": "Remova Marca d'água de IA de Imagens do Gemini",
         "label": "Ferramenta Online Grátis",
         "description": "Envie sua imagem gerada por IA e remova a marca d'água do Gemini instantaneamente. Processamento 100% local — suas imagens nunca saem do seu dispositivo.",
@@ -39,13 +43,6 @@
             "url": "/tools/gemini",
             "target": "_self",
             "variant": "default"
-          },
-          {
-            "title": "Ver Preços",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
           },
           {
             "title": "Atalho iOS",
@@ -249,11 +246,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "Ver Preços",
-            "url": "/#pricing",
+            "title": "Detector de watermark AI",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "Atalho iOS",

@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "Remove Gemini Watermark - RemoveGeminiWatermark.org",
+    "description": "Remove Gemini watermark from images in your browser. Clean the visible AI mark, strip metadata, and download a PNG without uploading your file.",
+    "keywords": "remove gemini watermark, gemini watermark remover"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,7 +19,8 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
-        "title": "Remove AI Watermark from Gemini image",
+        "heading_level": "h1",
+        "title": "Remove Gemini Watermark from Images",
         "label": "Free Online Tool",
         "description": "Upload your AI-generated image and remove the Gemini watermark instantly. 100% local processing — your images never leave your device.",
         "comparison_tip": "Press & hold to see the result"
@@ -41,18 +45,18 @@
             "variant": "default"
           },
           {
-            "title": "View Pricing",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
-          },
-          {
             "title": "iOS Shortcut",
             "icon": "Command",
             "url": "/shortcuts",
             "target": "_self",
             "variant": "emerald"
+          },
+          {
+            "title": "Chrome Plugin",
+            "icon": "Puzzle",
+            "url": "/plugins",
+            "target": "_self",
+            "variant": "outline"
           }
         ],
         "show_avatars": false,
@@ -181,7 +185,7 @@
           },
           {
             "title": "Free Forever Plan",
-            "description": "Process 5 images per day completely free. No signup, no credit card, no strings attached.",
+            "description": "Process unlimited images for free. No signup, no credit card, no strings attached.",
             "icon": "RiGiftLine"
           }
         ]
@@ -229,7 +233,7 @@
           },
           {
             "question": "How many images can I process for free?",
-            "answer": "You can process up to 5 images per day completely free. No signup or credit card required. For unlimited processing, our Pro plan starts at just $9/month."
+            "answer": "You can process unlimited images for free. No signup or credit card required."
           },
           {
             "question": "Does it work on mobile devices?",
@@ -240,7 +244,7 @@
       "cta": {
         "id": "cta",
         "title": "Start Removing AI Watermarks — It's Free",
-        "description": "No signup required. Process up to 5 images daily for free.",
+        "description": "No signup required. Process unlimited images for free.",
         "buttons": [
           {
             "title": "Remove Watermark Now",
@@ -249,11 +253,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "View Pricing",
-            "url": "/#pricing",
+            "title": "AI Watermark Detector",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "iOS Shortcut",
@@ -261,6 +265,13 @@
             "target": "_self",
             "variant": "emerald",
             "icon": "Command"
+          },
+          {
+            "title": "Chrome Plugin",
+            "url": "/plugins",
+            "target": "_self",
+            "variant": "outline",
+            "icon": "Puzzle"
           }
         ],
         "className": "bg-muted"

@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "title": "Remove Gemini Watermark Free — RemoveGeminiWatermark.org",
-    "description": "Remove Gemini and common visible AI watermarks, strip metadata, and neutralize simple LSB payloads locally. Free, 100% local processing."
+    "title": "Remove Gemini Watermark - RemoveGeminiWatermark.org",
+    "description": "Remove Gemini watermark from images in your browser. Clean the visible star mark, strip metadata, and download a PNG without uploading your file."
   },
-  "badge": "AI Watermark Remover",
-  "h1": "Remove AI Watermarks Instantly",
-  "h1_highlight": "AI Watermarks",
-  "subtitle": "Remove the Google Gemini star (✦), suppress common corner badges, strip metadata, and neutralize simple LSB payloads. 100% local processing — your images never leave your device.",
+  "badge": "Gemini Watermark Remover",
+  "h1": "Remove Gemini Watermark",
+  "h1_highlight": "Remove Gemini Watermark",
+  "subtitle": "Remove the Google Gemini star (✦) watermark from Gemini images and strip metadata on export. Hidden watermark and LSB risks are checked locally without blind whole-image cleanup.",
   "how_it_works": {
     "title": "How It Works",
     "steps": [
       {
         "step": "01",
         "title": "Upload Image",
-        "description": "Drag & drop or click to upload your AI-generated image. Supports PNG, JPG, and WebP."
+        "description": "Drag & drop or click to upload your Gemini image. Supports PNG, JPG, and WebP."
       },
       {
         "step": "02",
@@ -31,8 +31,12 @@
     "title": "Frequently Asked Questions",
     "items": [
       {
-        "question": "How does the AI watermark remover work?",
-        "answer": "For Gemini, the tool uses reverse alpha blending to mathematically remove the semi-transparent star (✦). For other common site badges, it uses a conservative corner-region cleanup pass, then re-encodes the image to strip metadata and neutralize simple LSB payloads."
+        "question": "How does the Gemini watermark remover work?",
+        "answer": "For Gemini, the tool first checks for the semi-transparent star (✦), then uses reverse alpha blending to remove only the matching region. The exported PNG strips metadata; hidden watermark and LSB risks are reported without blind whole-image cleanup."
+      },
+      {
+        "question": "Can I remove a watermark from a Gemini image online?",
+        "answer": "Yes. Upload a PNG, JPG, or WebP Gemini image and the browser processes it locally. The tool focuses on the Gemini star watermark while keeping your file on your device."
       },
       {
         "question": "Is my image uploaded to a server?",
@@ -48,7 +52,7 @@
       },
       {
         "question": "Does it remove the invisible SynthID watermark too?",
-        "answer": "The tool strips file metadata and normalizes simple LSB-style pixel payloads, but it cannot reliably confirm or remove proprietary statistical watermarks such as SynthID without the original detector or keys."
+        "answer": "The tool strips file metadata on export and can report LSB-style risk signals, but it does not blindly normalize the whole image because that can soften texture. It cannot reliably confirm or remove proprietary statistical watermarks such as SynthID without the original detector or keys."
       },
       {
         "question": "Will removing the watermark affect image quality?",

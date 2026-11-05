@@ -1,39 +1,188 @@
 {
   "metadata": {
     "title": "ตัวตรวจจับลายน้ำ AI — RemoveGeminiWatermark.org",
-    "description": "ตัวตรวจจับลายน้ำ AI ฟรี ตรวจสอบทันทีว่ารูปภาพมีลายน้ำ Gemini, DALL-E หรือ Midjourney รวมถึงข้อมูลเมตา C2PA หรือไม่ ไม่ต้องอัปโหลด — ประมวลผล 100% ในเครื่อง"
+    "description": "Free AI watermark detector. Instantly check if an image contains a Gemini visible watermark, C2PA signatures, or AI metadata. No upload required — 100% local processing."
   },
   "badge": "ตัวตรวจจับลายน้ำ AI",
   "h1": "ตรวจจับลายน้ำ AI ในรูปภาพใดๆ",
   "h1_highlight": "ลายน้ำ AI",
-  "subtitle": "ตรวจสอบว่ารูปภาพมีลายน้ำที่มองเห็นได้ ลายเซ็น C2PA หรือตัวระบุข้อมูลเมตา AI หรือไม่ ประมวลผล 100% ในเครื่อง",
+  "subtitle": "Check if an image contains Gemini visible watermarks, C2PA signatures, AI metadata markers, plus experimental invisible-watermark and LSB steganography analysis. 100% local processing — your images never leave your device.",
   "how_it_works": {
     "title": "วิธีการทำงาน",
     "steps": [
-      { "step": "01", "title": "อัปโหลดรูปภาพ", "description": "ลากและวางหรือคลิกเพื่ออัปโหลดรูปภาพ รองรับ PNG, JPG และ WebP สูงสุด 20MB" },
-      { "step": "02", "title": "วิเคราะห์รูปแบบ", "description": "ตัวตรวจจับตรวจสอบรูปแบบลายน้ำที่มองเห็นได้และสแกนส่วนหัวไบนารีเพื่อหาตัวระบุข้อมูลเมตา AI" },
-      { "step": "03", "title": "ดูผลลัพธ์", "description": "รับรายงานโดยละเอียดแสดงความมั่นใจในลายน้ำ สถานะ C2PA ข้อมูล Exif และการวิเคราะห์ข้อมูลเมตา" }
+      {
+        "step": "01",
+        "title": "อัปโหลดรูปภาพ",
+        "description": "ลากและวางหรือคลิกเพื่ออัปโหลดรูปภาพ รองรับ PNG, JPG และ WebP สูงสุด 20MB"
+      },
+      {
+        "step": "02",
+        "title": "วิเคราะห์รูปแบบ",
+        "description": "ตัวตรวจจับตรวจสอบรูปแบบลายน้ำที่มองเห็นได้และสแกนส่วนหัวไบนารีเพื่อหาตัวระบุข้อมูลเมตา AI"
+      },
+      {
+        "step": "03",
+        "title": "ดูผลลัพธ์",
+        "description": "รับรายงานโดยละเอียดแสดงความมั่นใจในลายน้ำ สถานะ C2PA ข้อมูล Exif และการวิเคราะห์ข้อมูลเมตา"
+      }
     ]
   },
   "detect": {
     "title": "สิ่งที่เราตรวจจับ",
     "items": [
-      { "title": "ลายน้ำที่มองเห็นได้", "description": "โลโก้ดาว ✦ ของ Gemini ที่มุมขวาล่างของรูปภาพที่สร้างโดย AI" },
-      { "title": "ลายเซ็น C2PA", "description": "รายการ Content Credentials ที่ระบุเนื้อหาที่สร้างโดย AI" },
-      { "title": "ข้อมูลเมตา Exif", "description": "ข้อมูลกล้อง ข้อมูล GPS แท็กซอฟต์แวร์ที่อาจเผยการสร้างโดย AI" },
-      { "title": "ข้อมูล XMP และ IPTC", "description": "ข้อมูลเมตาเพิ่มเติมรวมถึงเครื่องมือสร้าง คำอธิบาย และตัวระบุ AI" }
+      {
+        "title": "ลายน้ำที่มองเห็นได้",
+        "description": "โลโก้ดาว ✦ ของ Gemini ที่มุมขวาล่างของรูปภาพที่สร้างโดย AI"
+      },
+      {
+        "title": "ลายเซ็น C2PA",
+        "description": "รายการ Content Credentials ที่ระบุเนื้อหาที่สร้างโดย AI"
+      },
+      {
+        "title": "ข้อมูลเมตา Exif",
+        "description": "ข้อมูลกล้อง ข้อมูล GPS แท็กซอฟต์แวร์ที่อาจเผยการสร้างโดย AI"
+      },
+      {
+        "title": "ข้อมูล XMP และ IPTC",
+        "description": "ข้อมูลเมตาเพิ่มเติมรวมถึงเครื่องมือสร้าง คำอธิบาย และตัวระบุ AI"
+      },
+      {
+        "title": "Experimental Invisible Signals",
+        "description": "Pixel-statistical risk scoring; cannot reliably confirm or rule out SynthID"
+      },
+      {
+        "title": "LSB / Steganography Scan",
+        "description": "Looks for simple or known-format least-significant-bit payloads and suspicious statistical signals"
+      }
     ]
   },
   "faq": {
     "title": "คำถามที่พบบ่อย",
     "items": [
-      { "question": "ตัวตรวจจับลายน้ำ AI ทำงานอย่างไร?", "answer": "ตัวตรวจจับวิเคราะห์มุมขวาล่างของรูปภาพเพื่อหารูปแบบลายน้ำที่รู้จัก และตรวจสอบส่วนหัวไบนารีเพื่อหาข้อมูล Exif, รายการ C2PA และข้อมูลเมตา XMP" },
-      { "question": "ตรวจจับลายน้ำประเภทใดได้บ้าง?", "answer": "ตัวตรวจจับสามารถระบุลายน้ำ Gemini ที่มองเห็นได้และตรวจสอบตัวระบุ C2PA/Exif การรองรับ DALL-E, Midjourney และ Stable Diffusion กำลังจะมาเร็วๆ นี้" },
-      { "question": "รูปภาพของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์หรือไม่?", "answer": "ไม่! การตรวจจับทั้งหมดเกิดขึ้น 100% ในเบราว์เซอร์ของคุณ ข้อมูลรูปภาพของคุณไม่เคยออกจากอุปกรณ์" },
-      { "question": "ข้อมูลเมตา C2PA คืออะไร?", "answer": "C2PA เป็นมาตรฐานที่ฝังข้อมูลแหล่งที่มาในไฟล์รูปภาพ เครื่องมือ AI หลายตัวฝังรายการ C2PA เพื่อระบุว่ารูปภาพถูกสร้างโดย AI" },
-      { "question": "ความแม่นยำของการตรวจจับเป็นอย่างไร?", "answer": "การตรวจจับลายน้ำที่มองเห็นได้ใช้การจับคู่รูปแบบระดับพิกเซล การตรวจจับข้อมูลเมตาแม่นยำมากเพราะอ่านโครงสร้างไบนารีของไฟล์โดยตรง" },
-      { "question": "สามารถตรวจจับลายน้ำที่มองไม่เห็นเช่น SynthID ได้หรือไม่?", "answer": "ปัจจุบันตัวตรวจจับเน้นที่ลายน้ำที่มองเห็นได้และตัวระบุข้อมูลเมตา SynthID ต้องใช้เทคนิคที่แตกต่าง — เรากำลังวิจัยสำหรับการอัปเดตในอนาคต" }
+      {
+        "question": "ตัวตรวจจับลายน้ำ AI ทำงานอย่างไร?",
+        "answer": "ตัวตรวจจับวิเคราะห์มุมขวาล่างของรูปภาพเพื่อหารูปแบบลายน้ำที่รู้จัก และตรวจสอบส่วนหัวไบนารีเพื่อหาข้อมูล Exif, รายการ C2PA และข้อมูลเมตา XMP"
+      },
+      {
+        "question": "ตรวจจับลายน้ำประเภทใดได้บ้าง?",
+        "answer": "The detector can identify visible Gemini watermarks (the ✦ star logo) and check for C2PA/Exif/XMP/IPTC metadata markers. It does not reliably detect SynthID or proprietary statistical invisible watermarks."
+      },
+      {
+        "question": "รูปภาพของฉันถูกอัปโหลดไปยังเซิร์ฟเวอร์หรือไม่?",
+        "answer": "ไม่! การตรวจจับทั้งหมดเกิดขึ้น 100% ในเบราว์เซอร์ของคุณ ข้อมูลรูปภาพของคุณไม่เคยออกจากอุปกรณ์"
+      },
+      {
+        "question": "ข้อมูลเมตา C2PA คืออะไร?",
+        "answer": "C2PA เป็นมาตรฐานที่ฝังข้อมูลแหล่งที่มาในไฟล์รูปภาพ เครื่องมือ AI หลายตัวฝังรายการ C2PA เพื่อระบุว่ารูปภาพถูกสร้างโดย AI"
+      },
+      {
+        "question": "ความแม่นยำของการตรวจจับเป็นอย่างไร?",
+        "answer": "การตรวจจับลายน้ำที่มองเห็นได้ใช้การจับคู่รูปแบบระดับพิกเซล การตรวจจับข้อมูลเมตาแม่นยำมากเพราะอ่านโครงสร้างไบนารีของไฟล์โดยตรง"
+      },
+      {
+        "question": "สามารถตรวจจับลายน้ำที่มองไม่เห็นเช่น SynthID ได้หรือไม่?",
+        "answer": "The page now includes experimental pixel-statistical signal analysis, but it is not an official SynthID detector and cannot reliably confirm or rule out SynthID. Proprietary invisible watermarks usually require the official detector model, keys, or verification service."
+      }
     ]
   },
-  "cta": { "title": "ต้องการลบลายน้ำ?", "description": "เครื่องมือฟรีของเราสามารถลบลายน้ำ Gemini จากรูปภาพของคุณได้ทันที", "button": "ลบลายน้ำ →" }
+  "cta": {
+    "title": "ต้องการลบลายน้ำ?",
+    "description": "เครื่องมือฟรีของเราสามารถลบลายน้ำ Gemini จากรูปภาพของคุณได้ทันที",
+    "button": "ลบลายน้ำ →"
+  },
+  "tool": {
+    "analyzing": {
+      "title": "Analyzing image...",
+      "description": "Checking for visible watermarks and AI metadata markers"
+    },
+    "error": {
+      "title": "Detection failed",
+      "fallback": "Detection failed",
+      "button": "Try Again"
+    },
+    "upload": {
+      "drop": "Drop your image here",
+      "title": "Upload image to check",
+      "description": "We will check for Gemini visible watermarks, C2PA signatures, and AI metadata markers.",
+      "formats": "PNG, JPG, WebP · Max 20MB",
+      "local": "100% local processing"
+    },
+    "image_alt": "Analyzed image",
+    "result": {
+      "detected": {
+        "title": "Visible Watermark Detected",
+        "description": "High-confidence Gemini watermark match ({confidence}%) at the bottom-right corner. Matched watermark size: {size}px."
+      },
+      "possible": {
+        "title": "Possible Visible Watermark",
+        "description": "Moderate Gemini watermark pattern match ({confidence}%). Review the image and metadata markers before deciding."
+      },
+      "metadata": {
+        "title": "AI Metadata Markers Found",
+        "description": "No known visible Gemini watermark was detected, but {count} metadata marker(s) were found in the file."
+      },
+      "clean": {
+        "title": "No Known Watermark Found",
+        "description": "No Gemini visible watermark or supported metadata marker was found. This does not rule out proprietary invisible watermarks such as SynthID."
+      },
+      "confidence": "Visible watermark confidence"
+    },
+    "metadata": {
+      "title": "Metadata Analysis",
+      "exif": "Exif Data",
+      "c2pa": "C2PA Signature",
+      "xmp": "XMP Metadata",
+      "iptc": "IPTC Data",
+      "found": "Found",
+      "not_found": "Not found"
+    },
+    "cta": {
+      "remove": "Remove This Watermark"
+    },
+    "reset": "Check Another Image",
+    "invisible": {
+      "title": "Experimental Invisible Watermark Signals",
+      "description": "This experimental check looks for weak pixel-statistical patterns that may be consistent with invisible watermarking or post-processing noise.",
+      "score": "Experimental signal score",
+      "risk": {
+        "low": "low signal",
+        "medium": "medium signal",
+        "elevated": "elevated signal"
+      },
+      "signals": {
+        "low_bit_balance": "Low-order color bits are unusually balanced, which can happen after watermarking, compression, or denoising.",
+        "uniform_residual": "Fine-grain residual noise appears broadly distributed across the image.",
+        "high_frequency_noise": "The image contains elevated high-frequency texture/noise that may come from watermarking or ordinary editing.",
+        "no_strong_signal": "No strong pixel-statistical invisible watermark signal was found by this heuristic."
+      },
+      "disclaimer": "Experimental only: this is not an official SynthID detector and cannot confirm or rule out SynthID. Use Google/Gemini official verification for SynthID when you need a reliable answer."
+    },
+    "lsb": {
+      "title": "LSB / Steganography Scan",
+      "description": "Checks simple known LSB-style hiding patterns by scanning bit planes, channel entropy, and common payload headers.",
+      "score": "LSB risk score",
+      "risk": {
+        "low": "low risk",
+        "medium": "medium risk",
+        "elevated": "elevated risk"
+      },
+      "channels": {
+        "red": "Red channel",
+        "green": "Green channel",
+        "blue": "Blue channel",
+        "alpha": "Alpha channel"
+      },
+      "channel_stats": "Entropy {entropy} · 1-bit ratio {ratio}%",
+      "signals": {
+        "possible_payload_header": "Possible hidden payload header was found in extracted LSB bytes.",
+        "high_lsb_entropy": "One or more channels have very high LSB entropy, which can be consistent with encrypted/compressed payloads.",
+        "balanced_lsb_distribution": "LSB 0/1 distribution is unusually balanced in at least one channel.",
+        "alpha_channel_variation": "The alpha channel contains low-bit variation that may carry hidden data in transparent images.",
+        "no_lsb_signal": "No strong LSB steganography signal was found."
+      },
+      "candidates": "Possible payload candidates",
+      "candidate_detail": "{magic} via {channelSet} / {bitOrder}, offset {offset} bytes, preview: {preview}",
+      "disclaimer": "Experimental: this can catch simple or known-format LSB payloads, but it cannot prove an image has no hidden data. JPEG compression and image editing can also distort these signals."
+    }
+  }
 }

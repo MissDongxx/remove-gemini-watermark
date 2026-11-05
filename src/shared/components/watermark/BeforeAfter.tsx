@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import React, { useRef, useState } from 'react';
 
 interface BeforeAfterProps {
   beforeImage: string;
@@ -11,6 +11,7 @@ interface BeforeAfterProps {
   beforeAlt?: string;
   afterAlt?: string;
   layout?: 'slider' | 'side-by-side';
+  priority?: boolean;
 }
 
 export const BeforeAfter: React.FC<BeforeAfterProps> = ({
@@ -21,6 +22,7 @@ export const BeforeAfter: React.FC<BeforeAfterProps> = ({
   beforeAlt = 'Before',
   afterAlt = 'After',
   layout = 'slider',
+  priority = false,
 }) => {
   const [sliderPosition, setSliderPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -29,7 +31,10 @@ export const BeforeAfter: React.FC<BeforeAfterProps> = ({
     if (!containerRef.current || layout !== 'slider') return;
 
     const rect = containerRef.current.getBoundingClientRect();
-    const x = 'touches' in event ? event.touches[0].clientX : (event as React.MouseEvent).clientX;
+    const x =
+      'touches' in event
+        ? event.touches[0].clientX
+        : (event as React.MouseEvent).clientX;
     const position = ((x - rect.left) / rect.width) * 100;
 
     setSliderPosition(Math.max(0, Math.min(100, position)));
@@ -37,20 +42,22 @@ export const BeforeAfter: React.FC<BeforeAfterProps> = ({
 
   if (layout === 'side-by-side') {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full px-4">
+      <div className="grid w-full grid-cols-1 gap-8 px-4 md:grid-cols-2">
         <div className="flex flex-col gap-5">
           <div className="flex justify-center">
             <span className="inline-flex items-center rounded-full bg-red-100 px-6 py-2 text-lg font-black text-red-700 ring-1 ring-inset ring-red-700/20 shadow-sm transition-all hover:scale-105">
               {beforeLabel}
             </span>
           </div>
-          <div className="relative aspect-[3/2] overflow-hidden rounded-3xl shadow-2xl border-[6px] border-white/10 bg-muted/20 transition-transform hover:scale-[1.01]">
+          <div className="bg-muted/20 relative aspect-[3/2] overflow-hidden rounded-3xl border-[6px] border-white/10 shadow-2xl transition-transform hover:scale-[1.01]">
             <Image
               src={beforeImage}
               alt={beforeAlt}
               fill
               className="object-cover"
-              priority
+              sizes="(max-width: 768px) 100vw, 50vw"
+              quality={70}
+              priority={priority}
             />
           </div>
         </div>
@@ -60,13 +67,15 @@ export const BeforeAfter: React.FC<BeforeAfterProps> = ({
               {afterLabel}
             </span>
           </div>
-          <div className="relative aspect-[3/2] overflow-hidden rounded-3xl shadow-2xl border-[6px] border-white/10 bg-muted/20 transition-transform hover:scale-[1.01]">
+          <div className="bg-muted/20 relative aspect-[3/2] overflow-hidden rounded-3xl border-[6px] border-white/10 shadow-2xl transition-transform hover:scale-[1.01]">
             <Image
               src={afterImage}
               alt={afterAlt}
               fill
               className="object-cover"
-              priority
+              sizes="(max-width: 768px) 100vw, 50vw"
+              quality={70}
+              priority={priority}
             />
           </div>
         </div>
@@ -77,7 +86,7 @@ export const BeforeAfter: React.FC<BeforeAfterProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative w-full aspect-[3/2] overflow-hidden rounded-xl shadow-2xl border-4 border-white/10 group cursor-col-resize select-none"
+      className="group relative aspect-[3/2] w-full cursor-col-resize select-none overflow-hidden rounded-xl border-4 border-white/10 shadow-2xl"
       onMouseMove={(e) => handleMove(e)}
       onTouchMove={(e) => handleMove(e)}
     >
@@ -88,9 +97,11 @@ export const BeforeAfter: React.FC<BeforeAfterProps> = ({
           alt={afterAlt}
           fill
           className="object-cover"
-          priority
+          sizes="(max-width: 1024px) 100vw, 896px"
+          quality={70}
+          priority={priority}
         />
-        <div className="absolute bottom-4 right-12 bg-black/50 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute right-12 bottom-4 rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
           {afterLabel}
         </div>
       </div>
@@ -105,22 +116,24 @@ export const BeforeAfter: React.FC<BeforeAfterProps> = ({
           alt={beforeAlt}
           fill
           className="object-cover"
-          priority
+          sizes="(max-width: 1024px) 100vw, 896px"
+          quality={70}
+          priority={priority}
         />
-        <div className="absolute bottom-4 left-12 bg-black/50 backdrop-blur-md text-white px-3 py-1 rounded-full text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+        <div className="absolute bottom-4 left-12 rounded-full bg-black/50 px-3 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
           {beforeLabel}
         </div>
       </div>
 
       {/* Slider Handle */}
       <div
-        className="absolute top-0 bottom-0 z-20 w-1 bg-white cursor-col-resize"
+        className="absolute top-0 bottom-0 z-20 w-1 cursor-col-resize bg-white"
         style={{ left: `${sliderPosition}%` }}
       >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-white rounded-full shadow-xl flex items-center justify-center">
+        <div className="absolute top-1/2 left-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-xl">
           <div className="flex gap-0.5">
-            <div className="w-0.5 h-3 bg-gray-400 rounded-full" />
-            <div className="w-0.5 h-3 bg-gray-400 rounded-full" />
+            <div className="h-3 w-0.5 rounded-full bg-gray-400" />
+            <div className="h-3 w-0.5 rounded-full bg-gray-400" />
           </div>
         </div>
       </div>

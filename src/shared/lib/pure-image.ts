@@ -205,16 +205,6 @@ function safePngRead(buffer: Buffer): {
 }
 
 // ---------------------------------------------------------------------------
-// Watermark size auto-detection (same logic as remover.ts)
-// ---------------------------------------------------------------------------
-
-function getWatermarkParams(width: number, height: number) {
-  return width > 1024 && height > 1024
-    ? { size: 96, margin: 64 }
-    : { size: 48, margin: 32 };
-}
-
-// ---------------------------------------------------------------------------
 // Core: remove watermark from raw RGBA pixels
 // ---------------------------------------------------------------------------
 
@@ -223,11 +213,21 @@ function removeWatermarkFromRGBA(
   width: number,
   height: number
 ): boolean {
-  const { size: wmSize, margin } = getWatermarkParams(width, height);
-  const alphaMap = getEmbeddedAlphaMap(wmSize);
+  const detection =
+    detectGeminiWatermarkRegion(pixels, width, height) ||
+    getDefaultGeminiWatermarkRegion(width, height);
 
-  const x0 = width - margin - wmSize;
-  const y0 = height - margin - wmSize;
+  const { size: wmSize, x: x0, y: y0 } = detection;
+  const alphaMap = getEmbeddedAlphaMap(wmSize);
+  const bgBrightness = sampleRegionBackgroundBrightness(
+    pixels,
+    width,
+    height,
+    x0,
+    y0,
+    wmSize
+  );
+  const bgColor = sampleRegionBackgroundColor(pixels, width, x0, y0, wmSize);
 
   if (x0 < 0 || y0 < 0) return false;
 
@@ -235,18 +235,23 @@ function removeWatermarkFromRGBA(
 
   for (let wy = 0; wy < wmSize; wy++) {
     for (let wx = 0; wx < wmSize; wx++) {
-      const alpha = alphaMap[wy * wmSize + wx];
-      if (alpha < 0.01) continue;
+      const alpha = getDilatedAlpha(alphaMap, wmSize, wy * wmSize + wx);
+      if (alpha < 0.005) continue;
 
       const denominator = 1 - alpha;
       if (denominator < 0.01) continue;
 
       const idx = ((y0 + wy) * width + (x0 + wx)) * 4;
+      const cloneX = Math.max(0, x0 + wx - wmSize);
+      const cloneIdx = ((y0 + wy) * width + cloneX) * 4;
+      const localBg: [number, number, number] = [
+        pixels[cloneIdx],
+        pixels[cloneIdx + 1],
+        pixels[cloneIdx + 2],
+      ];
 
       for (let c = 0; c < 3; c++) {
-        const composed = pixels[idx + c];
-        const original = (composed - 255 * alpha) / denominator;
-        pixels[idx + c] = Math.max(0, Math.min(255, Math.round(original)));
+        pixels[idx + c] = Math.max(0, Math.min(255, Math.round(localBg[c])));
       }
 
       modified = true;
@@ -254,6 +259,264 @@ function removeWatermarkFromRGBA(
   }
 
   return modified;
+}
+
+function getDefaultGeminiWatermarkRegion(
+  width: number,
+  height: number
+): { x: number; y: number; size: number; confidence: number } {
+  const size = width > 1024 && height > 1024 ? 96 : 48;
+  const margin = size === 96 ? 64 : 32;
+
+  return {
+    x: width - margin - size,
+    y: height - margin - size,
+    size,
+    confidence: 0,
+  };
+}
+
+function detectGeminiWatermarkRegion(
+  pixels: Uint8Array,
+  width: number,
+  height: number
+): { x: number; y: number; size: number; confidence: number } | null {
+  const candidates = [
+    { size: 96, margin: 64 },
+    { size: 96, margin: 48 },
+    { size: 48, margin: 40 },
+    { size: 48, margin: 32 },
+    { size: 48, margin: 24 },
+    { size: 48, margin: 16 },
+  ];
+  const offsets = [0, -8, 8, -16, 16];
+  let best: { x: number; y: number; size: number; confidence: number } | null =
+    null;
+
+  for (const { size, margin } of candidates) {
+    const alphaMap = getEmbeddedAlphaMap(size);
+
+    for (const dx of offsets) {
+      for (const dy of offsets) {
+        const x0 = width - margin - size + dx;
+        const y0 = height - margin - size + dy;
+        if (x0 < 0 || y0 < 0 || x0 + size > width || y0 + size > height) {
+          continue;
+        }
+
+        const bgBrightness = sampleRegionBackgroundBrightness(
+          pixels,
+          width,
+          height,
+          x0,
+          y0,
+          size
+        );
+        const confidence = matchEmbeddedAlphaPattern(
+          pixels,
+          width,
+          x0,
+          y0,
+          size,
+          alphaMap,
+          bgBrightness
+        );
+
+        if (!best || confidence > best.confidence) {
+          best = { x: x0, y: y0, size, confidence };
+        }
+      }
+    }
+  }
+
+  return best || getDefaultGeminiWatermarkRegion(width, height);
+}
+
+function sampleRegionBackgroundBrightness(
+  pixels: Uint8Array,
+  width: number,
+  height: number,
+  x0: number,
+  y0: number,
+  size: number
+): number {
+  const band = 4;
+  let totalBrightness = 0;
+  let count = 0;
+
+  const samplePixel = (x: number, y: number) => {
+    const idx = (y * width + x) * 4;
+    totalBrightness += (pixels[idx] + pixels[idx + 1] + pixels[idx + 2]) / 3;
+    count++;
+  };
+
+  const sampleY = Math.max(0, y0 - band);
+  const sampleH = Math.min(band, y0);
+  for (let y = sampleY; y < sampleY + sampleH; y++) {
+    for (let x = x0; x < x0 + size; x++) samplePixel(x, y);
+  }
+
+  const sampleX = Math.max(0, x0 - band);
+  const sampleW = Math.min(band, x0);
+  for (let y = y0; y < y0 + size; y++) {
+    for (let x = sampleX; x < sampleX + sampleW; x++) samplePixel(x, y);
+  }
+
+  return count > 0 ? totalBrightness / count : 128;
+}
+
+function getDilatedAlpha(
+  alphaMap: Float32Array,
+  size: number,
+  index: number
+): number {
+  const x = index % size;
+  const y = Math.floor(index / size);
+  let alpha = 0;
+
+  for (let dy = -3; dy <= 3; dy++) {
+    for (let dx = -3; dx <= 3; dx++) {
+      const sx = x + dx;
+      const sy = y + dy;
+      if (sx < 0 || sy < 0 || sx >= size || sy >= size) continue;
+      alpha = Math.max(alpha, alphaMap[sy * size + sx]);
+    }
+  }
+
+  return alpha;
+}
+
+function sampleRegionBackgroundColor(
+  pixels: Uint8Array,
+  width: number,
+  x0: number,
+  y0: number,
+  size: number
+): [number, number, number] {
+  const band = 8;
+  const samples: Array<[number, number, number]> = [];
+
+  const samplePixel = (x: number, y: number) => {
+    const idx = (y * width + x) * 4;
+    samples.push([pixels[idx], pixels[idx + 1], pixels[idx + 2]]);
+  };
+
+  if (y0 >= band) {
+    for (let y = y0 - band; y < y0; y++) {
+      for (let x = x0; x < x0 + size; x++) samplePixel(x, y);
+    }
+  }
+
+  if (x0 >= band) {
+    for (let y = y0; y < y0 + size; y++) {
+      for (let x = x0 - band; x < x0; x++) samplePixel(x, y);
+    }
+  }
+
+  if (samples.length === 0) return [128, 128, 128];
+
+  samples.sort(
+    (a, b) => getBrightness(a[0], a[1], a[2]) - getBrightness(b[0], b[1], b[2])
+  );
+  const middle = samples.slice(
+    Math.floor(samples.length * 0.25),
+    Math.ceil(samples.length * 0.75)
+  );
+  const picked = middle.length > 0 ? middle : samples;
+  const r = picked.reduce((sum, value) => sum + value[0], 0) / picked.length;
+  const g = picked.reduce((sum, value) => sum + value[1], 0) / picked.length;
+  const b = picked.reduce((sum, value) => sum + value[2], 0) / picked.length;
+
+  return [r, g, b];
+}
+
+function sampleWatermarkLocalBackground(
+  pixels: Uint8Array,
+  alphaMap: Float32Array,
+  size: number,
+  x: number,
+  y: number,
+  fallbackColor: [number, number, number]
+): [number, number, number] {
+  const samples: Array<[number, number, number]> = [];
+  const offsets = [
+    [-16, 0],
+    [16, 0],
+    [0, -16],
+    [0, 16],
+    [-14, -14],
+    [14, -14],
+    [-14, 14],
+    [14, 14],
+    [-22, 0],
+    [22, 0],
+    [0, -22],
+    [0, 22],
+    [-20, -8],
+    [20, -8],
+    [-20, 8],
+    [20, 8],
+  ];
+
+  for (const [dx, dy] of offsets) {
+    const sx = x + dx;
+    const sy = y + dy;
+    if (sx < 0 || sy < 0 || sx >= size || sy >= size) continue;
+    if (alphaMap[sy * size + sx] >= 0.001) continue;
+
+    const idx = (sy * size + sx) * 4;
+    samples.push([pixels[idx], pixels[idx + 1], pixels[idx + 2]]);
+  }
+
+  if (samples.length === 0) return fallbackColor;
+
+  samples.sort(
+    (a, b) => getBrightness(a[0], a[1], a[2]) - getBrightness(b[0], b[1], b[2])
+  );
+  const darker = samples.slice(0, Math.max(1, Math.ceil(samples.length * 0.4)));
+  const picked = darker.length > 0 ? darker : samples;
+  const r = picked.reduce((sum, value) => sum + value[0], 0) / picked.length;
+  const g = picked.reduce((sum, value) => sum + value[1], 0) / picked.length;
+  const b = picked.reduce((sum, value) => sum + value[2], 0) / picked.length;
+
+  return [r, g, b];
+}
+
+function matchEmbeddedAlphaPattern(
+  pixels: Uint8Array,
+  width: number,
+  x0: number,
+  y0: number,
+  size: number,
+  alphaMap: Float32Array,
+  bgBrightness: number
+): number {
+  let matchScore = 0;
+  let testCount = 0;
+
+  for (let wy = 0; wy < size; wy++) {
+    for (let wx = 0; wx < size; wx++) {
+      const expectedAlpha = alphaMap[wy * size + wx];
+      if (expectedAlpha < 0.05) continue;
+
+      const idx = ((y0 + wy) * width + (x0 + wx)) * 4;
+      const brightness = (pixels[idx] + pixels[idx + 1] + pixels[idx + 2]) / 3;
+      const expectedElevation = expectedAlpha * (255 - bgBrightness) * 0.35;
+      const minBrightness = bgBrightness + expectedElevation;
+
+      if (brightness >= minBrightness && brightness <= 255) {
+        matchScore++;
+      }
+
+      testCount++;
+    }
+  }
+
+  return testCount > 0 ? matchScore / testCount : 0;
+}
+
+function getBrightness(r: number, g: number, b: number): number {
+  return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
 // ---------------------------------------------------------------------------

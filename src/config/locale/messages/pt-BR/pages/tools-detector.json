@@ -1,39 +1,188 @@
 {
   "metadata": {
     "title": "Detector de Marca d'água AI — RemoveGeminiWatermark.org",
-    "description": "Detector gratuito de marca d'água AI. Verifique instantaneamente se uma imagem contém marcas d'água do Gemini, DALL-E ou Midjourney, incluindo metadados C2PA. Sem upload — processamento 100% local."
+    "description": "Free AI watermark detector. Instantly check if an image contains a Gemini visible watermark, C2PA signatures, or AI metadata. No upload required — 100% local processing."
   },
   "badge": "Detector de Marca d'água AI",
   "h1": "Detecte Marcas d'água AI em Qualquer Imagem",
   "h1_highlight": "Marcas d'água AI",
-  "subtitle": "Verifique se uma imagem contém marcas d'água visíveis, assinaturas C2PA ou marcadores de metadados AI. Processamento 100% local.",
+  "subtitle": "Check if an image contains Gemini visible watermarks, C2PA signatures, AI metadata markers, plus experimental invisible-watermark and LSB steganography analysis. 100% local processing — your images never leave your device.",
   "how_it_works": {
     "title": "Como Funciona",
     "steps": [
-      { "step": "01", "title": "Enviar Imagem", "description": "Arraste e solte ou clique para enviar qualquer imagem. Suporta PNG, JPG e WebP até 20MB." },
-      { "step": "02", "title": "Analisar Padrões", "description": "Nosso detector verifica padrões de marca d'água visíveis e analisa cabeçalhos binários em busca de marcadores de metadados AI." },
-      { "step": "03", "title": "Ver Resultados", "description": "Obtenha um relatório detalhado mostrando confiança da marca d'água, status C2PA, dados Exif e análise de metadados." }
+      {
+        "step": "01",
+        "title": "Enviar Imagem",
+        "description": "Arraste e solte ou clique para enviar qualquer imagem. Suporta PNG, JPG e WebP até 20MB."
+      },
+      {
+        "step": "02",
+        "title": "Analisar Padrões",
+        "description": "Nosso detector verifica padrões de marca d'água visíveis e analisa cabeçalhos binários em busca de marcadores de metadados AI."
+      },
+      {
+        "step": "03",
+        "title": "Ver Resultados",
+        "description": "Obtenha um relatório detalhado mostrando confiança da marca d'água, status C2PA, dados Exif e análise de metadados."
+      }
     ]
   },
   "detect": {
     "title": "O Que Detectamos",
     "items": [
-      { "title": "Marcas d'água Visíveis", "description": "O logo em estrela ✦ do Gemini no canto inferior direito de imagens geradas por AI" },
-      { "title": "Assinaturas C2PA", "description": "Manifestos de Content Credentials que identificam conteúdo gerado por AI" },
-      { "title": "Metadados Exif", "description": "Informações de câmera, dados GPS, tags de software que podem revelar geração AI" },
-      { "title": "Dados XMP e IPTC", "description": "Metadados estendidos incluindo ferramenta criadora, descrições e marcadores AI" }
+      {
+        "title": "Marcas d'água Visíveis",
+        "description": "O logo em estrela ✦ do Gemini no canto inferior direito de imagens geradas por AI"
+      },
+      {
+        "title": "Assinaturas C2PA",
+        "description": "Manifestos de Content Credentials que identificam conteúdo gerado por AI"
+      },
+      {
+        "title": "Metadados Exif",
+        "description": "Informações de câmera, dados GPS, tags de software que podem revelar geração AI"
+      },
+      {
+        "title": "Dados XMP e IPTC",
+        "description": "Metadados estendidos incluindo ferramenta criadora, descrições e marcadores AI"
+      },
+      {
+        "title": "Experimental Invisible Signals",
+        "description": "Pixel-statistical risk scoring; cannot reliably confirm or rule out SynthID"
+      },
+      {
+        "title": "LSB / Steganography Scan",
+        "description": "Looks for simple or known-format least-significant-bit payloads and suspicious statistical signals"
+      }
     ]
   },
   "faq": {
     "title": "Perguntas Frequentes",
     "items": [
-      { "question": "Como funciona o detector de marca d'água AI?", "answer": "Nosso detector analisa o canto inferior direito da sua imagem em busca de padrões conhecidos de marca d'água. Também verifica os cabeçalhos binários do arquivo em busca de dados Exif, manifestos C2PA, metadados XMP e tags IPTC." },
-      { "question": "Quais tipos de marcas d'água podem ser detectados?", "answer": "O detector pode identificar marcas d'água visíveis do Gemini e verificar marcadores de metadados C2PA/Exif. Suporte para DALL-E, Midjourney e Stable Diffusion em breve." },
-      { "question": "Minha imagem é enviada para um servidor?", "answer": "Não! Toda a detecção acontece 100% localmente no seu navegador. Os dados da sua imagem nunca saem do seu dispositivo." },
-      { "question": "O que são metadados C2PA?", "answer": "C2PA é um padrão que incorpora informações de proveniência em arquivos de imagem. Muitas ferramentas AI incorporam manifestos C2PA que identificam a imagem como gerada por AI." },
-      { "question": "Quão precisa é a detecção?", "answer": "A detecção de marca d'água visível usa correspondência de padrões em nível de pixel. A detecção de metadados é altamente precisa pois lê a estrutura binária do arquivo diretamente." },
-      { "question": "Pode detectar marcas d'água invisíveis como SynthID?", "answer": "Atualmente, nosso detector foca em marcas d'água visíveis e marcadores de metadados. SynthID é uma marca d'água invisível que requer técnicas diferentes — estamos pesquisando para atualizações futuras." }
+      {
+        "question": "Como funciona o detector de marca d'água AI?",
+        "answer": "Nosso detector analisa o canto inferior direito da sua imagem em busca de padrões conhecidos de marca d'água. Também verifica os cabeçalhos binários do arquivo em busca de dados Exif, manifestos C2PA, metadados XMP e tags IPTC."
+      },
+      {
+        "question": "Quais tipos de marcas d'água podem ser detectados?",
+        "answer": "The detector can identify visible Gemini watermarks (the ✦ star logo) and check for C2PA/Exif/XMP/IPTC metadata markers. It does not reliably detect SynthID or proprietary statistical invisible watermarks."
+      },
+      {
+        "question": "Minha imagem é enviada para um servidor?",
+        "answer": "Não! Toda a detecção acontece 100% localmente no seu navegador. Os dados da sua imagem nunca saem do seu dispositivo."
+      },
+      {
+        "question": "O que são metadados C2PA?",
+        "answer": "C2PA é um padrão que incorpora informações de proveniência em arquivos de imagem. Muitas ferramentas AI incorporam manifestos C2PA que identificam a imagem como gerada por AI."
+      },
+      {
+        "question": "Quão precisa é a detecção?",
+        "answer": "A detecção de marca d'água visível usa correspondência de padrões em nível de pixel. A detecção de metadados é altamente precisa pois lê a estrutura binária do arquivo diretamente."
+      },
+      {
+        "question": "Pode detectar marcas d'água invisíveis como SynthID?",
+        "answer": "The page now includes experimental pixel-statistical signal analysis, but it is not an official SynthID detector and cannot reliably confirm or rule out SynthID. Proprietary invisible watermarks usually require the official detector model, keys, or verification service."
+      }
     ]
   },
-  "cta": { "title": "Precisa remover uma marca d'água?", "description": "Nossa ferramenta gratuita pode remover a marca d'água Gemini das suas imagens instantaneamente.", "button": "Remover Marca d'água →" }
+  "cta": {
+    "title": "Precisa remover uma marca d'água?",
+    "description": "Nossa ferramenta gratuita pode remover a marca d'água Gemini das suas imagens instantaneamente.",
+    "button": "Remover Marca d'água →"
+  },
+  "tool": {
+    "analyzing": {
+      "title": "Analyzing image...",
+      "description": "Checking for visible watermarks and AI metadata markers"
+    },
+    "error": {
+      "title": "Detection failed",
+      "fallback": "Detection failed",
+      "button": "Try Again"
+    },
+    "upload": {
+      "drop": "Drop your image here",
+      "title": "Upload image to check",
+      "description": "We will check for Gemini visible watermarks, C2PA signatures, and AI metadata markers.",
+      "formats": "PNG, JPG, WebP · Max 20MB",
+      "local": "100% local processing"
+    },
+    "image_alt": "Analyzed image",
+    "result": {
+      "detected": {
+        "title": "Visible Watermark Detected",
+        "description": "High-confidence Gemini watermark match ({confidence}%) at the bottom-right corner. Matched watermark size: {size}px."
+      },
+      "possible": {
+        "title": "Possible Visible Watermark",
+        "description": "Moderate Gemini watermark pattern match ({confidence}%). Review the image and metadata markers before deciding."
+      },
+      "metadata": {
+        "title": "AI Metadata Markers Found",
+        "description": "No known visible Gemini watermark was detected, but {count} metadata marker(s) were found in the file."
+      },
+      "clean": {
+        "title": "No Known Watermark Found",
+        "description": "No Gemini visible watermark or supported metadata marker was found. This does not rule out proprietary invisible watermarks such as SynthID."
+      },
+      "confidence": "Visible watermark confidence"
+    },
+    "metadata": {
+      "title": "Metadata Analysis",
+      "exif": "Exif Data",
+      "c2pa": "C2PA Signature",
+      "xmp": "XMP Metadata",
+      "iptc": "IPTC Data",
+      "found": "Found",
+      "not_found": "Not found"
+    },
+    "cta": {
+      "remove": "Remove This Watermark"
+    },
+    "reset": "Check Another Image",
+    "invisible": {
+      "title": "Experimental Invisible Watermark Signals",
+      "description": "This experimental check looks for weak pixel-statistical patterns that may be consistent with invisible watermarking or post-processing noise.",
+      "score": "Experimental signal score",
+      "risk": {
+        "low": "low signal",
+        "medium": "medium signal",
+        "elevated": "elevated signal"
+      },
+      "signals": {
+        "low_bit_balance": "Low-order color bits are unusually balanced, which can happen after watermarking, compression, or denoising.",
+        "uniform_residual": "Fine-grain residual noise appears broadly distributed across the image.",
+        "high_frequency_noise": "The image contains elevated high-frequency texture/noise that may come from watermarking or ordinary editing.",
+        "no_strong_signal": "No strong pixel-statistical invisible watermark signal was found by this heuristic."
+      },
+      "disclaimer": "Experimental only: this is not an official SynthID detector and cannot confirm or rule out SynthID. Use Google/Gemini official verification for SynthID when you need a reliable answer."
+    },
+    "lsb": {
+      "title": "LSB / Steganography Scan",
+      "description": "Checks simple known LSB-style hiding patterns by scanning bit planes, channel entropy, and common payload headers.",
+      "score": "LSB risk score",
+      "risk": {
+        "low": "low risk",
+        "medium": "medium risk",
+        "elevated": "elevated risk"
+      },
+      "channels": {
+        "red": "Red channel",
+        "green": "Green channel",
+        "blue": "Blue channel",
+        "alpha": "Alpha channel"
+      },
+      "channel_stats": "Entropy {entropy} · 1-bit ratio {ratio}%",
+      "signals": {
+        "possible_payload_header": "Possible hidden payload header was found in extracted LSB bytes.",
+        "high_lsb_entropy": "One or more channels have very high LSB entropy, which can be consistent with encrypted/compressed payloads.",
+        "balanced_lsb_distribution": "LSB 0/1 distribution is unusually balanced in at least one channel.",
+        "alpha_channel_variation": "The alpha channel contains low-bit variation that may carry hidden data in transparent images.",
+        "no_lsb_signal": "No strong LSB steganography signal was found."
+      },
+      "candidates": "Possible payload candidates",
+      "candidate_detail": "{magic} via {channelSet} / {bitOrder}, offset {offset} bytes, preview: {preview}",
+      "disclaimer": "Experimental: this can catch simple or known-format LSB payloads, but it cannot prove an image has no hidden data. JPEG compression and image editing can also distort these signals."
+    }
+  }
 }

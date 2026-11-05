@@ -62,5 +62,6 @@ export const localeMessagesPaths = [
   'pages/updates',
   'pages/tools-gemini',
   'pages/tools-detector',
+  'pages/plugins',
   'shortcuts',
 ];

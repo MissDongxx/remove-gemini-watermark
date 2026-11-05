@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "Gemini Wasserzeichen entfernen - RemoveGeminiWatermark.org",
+    "description": "Entfernen Sie Gemini-Wasserzeichen im Browser. Bereinigen Sie sichtbare KI-Markierungen und Metadaten lokal, ohne Ihr Bild hochzuladen.",
+    "keywords": "Gemini Wasserzeichen entfernen, Gemini Wasserzeichen Remover"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,6 +19,7 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
+        "heading_level": "h1",
         "title": "KI-Wasserzeichen aus Gemini-Bildern entfernen",
         "label": "Kostenloses Online-Tool",
         "description": "Laden Sie Ihr KI-generiertes Bild hoch und entfernen Sie das Gemini-Wasserzeichen sofort. 100% lokale Verarbeitung — Ihre Bilder verlassen niemals Ihr Gerät.",
@@ -55,13 +59,6 @@
             "url": "/tools/gemini",
             "target": "_self",
             "variant": "default"
-          },
-          {
-            "title": "Preise anzeigen",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
           },
           {
             "title": "iOS-Kurzbefehl",
@@ -249,11 +246,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "Preise anzeigen",
-            "url": "/#pricing",
+            "title": "KI-Wasserzeichen prüfen",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "iOS-Kurzbefehl",

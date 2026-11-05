@@ -63,7 +63,7 @@ export async function processBatch(
           job.progress = 30;
           onProgress([...jobs]);
 
-          // Remove visible watermarks and neutralize simple hidden payloads
+          // Remove visible watermarks while preserving image detail.
           await removePlatformWatermarks(canvas);
 
           job.progress = 70;

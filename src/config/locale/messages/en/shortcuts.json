@@ -13,7 +13,7 @@
   "or_text": "or",
   "api_key_title": "Get Your API Key",
   "api_key_description": "Sign in, purchase credits, and generate an API Key for unlimited use.",
-  "api_key_skip_hint": "Free users get 5 images/day.",
+  "api_key_skip_hint": "Free users get unlimited usage.",
   "api_key_button": "Go to API Keys",
   "sign_in_button": "Sign In",
   "personal_url_title": "Your Personal URL",
@@ -47,7 +47,7 @@
   },
   "notes_title": "Important Notes",
   "notes": {
-    "note1_before": "Free users get 5 images/day. ",
+    "note1_before": "Free users get unlimited usage. ",
     "note1_link": "Purchase credits",
     "note1_after": " for unlimited processing.",
     "note2": "Only supports original Gemini-generated images. Non-Gemini images will not have watermarks detected.",

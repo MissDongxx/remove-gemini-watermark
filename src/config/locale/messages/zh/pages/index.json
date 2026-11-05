@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "移除 Gemini 水印 - RemoveGeminiWatermark.org",
+    "description": "在浏览器中移除 Gemini 水印，清理可见 AI 标记和图片元数据，本地处理后下载 PNG，无需上传图片。",
+    "keywords": "移除 Gemini 水印, Gemini 水印去除"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,7 +19,8 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
-        "title": "移除 Gemini 图片的 AI 水印",
+        "heading_level": "h1",
+        "title": "移除 Gemini 图片水印",
         "label": "免费在线工具",
         "description": "上传你的 AI 生成图片，立即移除 Gemini 水印。100% 本地处理 — 你的图片不会离开你的设备。",
         "comparison_tip": "按住查看去除水印后效果"
@@ -41,18 +45,18 @@
             "variant": "default"
           },
           {
-            "title": "查看价格",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
-          },
-          {
             "title": "iOS 快捷指令",
             "icon": "Command",
             "url": "/shortcuts",
             "target": "_self",
             "variant": "emerald"
+          },
+          {
+            "title": "Chrome 插件",
+            "icon": "Puzzle",
+            "url": "/plugins",
+            "target": "_self",
+            "variant": "outline"
           }
         ],
         "show_avatars": false,
@@ -181,7 +185,7 @@
           },
           {
             "title": "永久免费方案",
-            "description": "每天免费处理 5 张图片，无需注册、无需信用卡、没有任何附加条件。",
+            "description": "免费无限处理图片，无需注册、无需信用卡、没有任何附加条件。",
             "icon": "RiGiftLine"
           }
         ]
@@ -229,7 +233,7 @@
           },
           {
             "question": "每天可以免费处理多少张图片？",
-            "answer": "每天可以免费处理最多 5 张图片，无需注册或信用卡。如需无限处理，专业版方案仅需 $9/月。"
+            "answer": "可以免费无限处理图片，无需注册或信用卡。"
           },
           {
             "question": "支持移动设备吗？",
@@ -240,7 +244,7 @@
       "cta": {
         "id": "cta",
         "title": "立即开始移除 AI 水印 — 完全免费",
-        "description": "无需注册。每天免费处理最多 5 张图片。",
+        "description": "无需注册。免费无限处理图片。",
         "buttons": [
           {
             "title": "立即移除水印",
@@ -249,11 +253,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "查看价格",
-            "url": "/#pricing",
+            "title": "AI水印检测",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "iOS 快捷指令",
@@ -261,6 +265,13 @@
             "target": "_self",
             "variant": "emerald",
             "icon": "Command"
+          },
+          {
+            "title": "Chrome 插件",
+            "url": "/plugins",
+            "target": "_self",
+            "variant": "outline",
+            "icon": "Puzzle"
           }
         ],
         "className": "bg-muted"

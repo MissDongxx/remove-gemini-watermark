@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "title": "Chrome Extension - RemoveGeminiWatermark.org",
+    "description": "Download the RemoveGeminiWatermark Chrome extension. Install the browser plugin, open Gemini image tools faster, and keep processing local to your browser."
+  },
+  "breadcrumb": "Chrome Extension",
+  "eyebrow": "Browser plugin",
+  "h1": "Chrome Extension for Gemini Image Cleanup",
+  "subtitle": "Install the RemoveGeminiWatermark browser plugin to open the remover from Chrome, use a right-click image shortcut, and keep your workflow close to the images you find.",
+  "download": {
+    "title": "Download the plugin package",
+    "description": "The extension is distributed as a ZIP package for manual Chrome installation.",
+    "button": "Download Chrome Extension",
+    "secondary": "Use Web Tool",
+    "file": "Download ZIP"
+  },
+  "compat": {
+    "title": "Chrome compatible",
+    "description": "Works with Chrome and Chromium-based browsers that support loading unpacked extensions."
+  },
+  "install": {
+    "title": "Install in three steps",
+    "description": "Download, unzip, then load the folder in Chrome Extensions.",
+    "steps": [
+      {
+        "title": "Download and unzip",
+        "description": "Save the ZIP package and unzip it to a local folder you can keep on your computer."
+      },
+      {
+        "title": "Open Extensions",
+        "description": "Go to chrome://extensions and turn on Developer mode in the top-right corner."
+      },
+      {
+        "title": "Load unpacked",
+        "description": "Click Load unpacked and select the unzipped extension folder."
+      }
+    ]
+  },
+  "features": [
+    {
+      "title": "Right-click image shortcut",
+      "description": "Use the browser context menu to open the Gemini remover while browsing image pages."
+    },
+    {
+      "title": "Local-first workflow",
+      "description": "The extension does not collect images or personal data. Processing remains in your browser tools."
+    },
+    {
+      "title": "Fast tool access",
+      "description": "Open the remover, detector, privacy policy, and settings from a compact popup."
+    }
+  ],
+  "privacy": {
+    "title": "Privacy-first by design",
+    "description": "The plugin is intentionally small and avoids remote tracking code.",
+    "items": [
+      "No account required",
+      "No payment data collected",
+      "No image analytics sent by the extension",
+      "Settings stay in Chrome local storage"
+    ]
+  },
+  "cta": {
+    "title": "Install the plugin and keep editing close",
+    "description": "Use the extension when you want quick access from Chrome, or continue with the web tool anytime.",
+    "download": "Download Plugin",
+    "privacy": "Read Privacy Policy"
+  }
+}

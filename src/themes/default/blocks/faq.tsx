@@ -1,11 +1,5 @@
 'use client';
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/shared/components/ui/accordion';
 import { ScrollAnimation } from '@/shared/components/ui/scroll-animation';
 import { Section } from '@/shared/types/blocks/landing';
 
@@ -32,30 +26,24 @@ export function Faq({
 
         <ScrollAnimation delay={0.2}>
           <div className="mx-auto mt-12 max-w-full">
-            <Accordion
-              type="single"
-              collapsible
-              className="bg-muted dark:bg-muted/50 w-full rounded-2xl p-1"
-            >
+            <div className="bg-muted dark:bg-muted/50 w-full rounded-2xl p-1">
               {section.items?.map((item, idx) => (
-                <div className="group" key={idx}>
-                  <AccordionItem
-                    value={item.question || item.title || ''}
-                    className="data-[state=open]:bg-card dark:data-[state=open]:bg-muted peer rounded-xl border-none px-7 py-1 data-[state=open]:border-none data-[state=open]:shadow-sm"
-                  >
-                    <AccordionTrigger className="cursor-pointer text-base hover:no-underline">
+                <div className="group" key={item.question || item.title || idx}>
+                  <details className="open:bg-card dark:open:bg-muted peer rounded-xl px-7 py-1 open:shadow-sm">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium marker:hidden">
                       {item.question || item.title || ''}
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <p className="text-base">
+                      <span className="text-muted-foreground text-sm">+</span>
+                    </summary>
+                    <div className="pb-4">
+                      <p className="text-muted-foreground text-base">
                         {item.answer || item.description || ''}
                       </p>
-                    </AccordionContent>
-                  </AccordionItem>
-                  <hr className="mx-7 border-dashed group-last:hidden peer-data-[state=open]:opacity-0" />
+                    </div>
+                  </details>
+                  <hr className="mx-7 border-dashed group-last:hidden group-has-[details[open]]:opacity-0" />
                 </div>
               ))}
-            </Accordion>
+            </div>
 
             <p
               className="text-muted-foreground mt-6 px-8"

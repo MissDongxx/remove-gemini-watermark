@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "RemoveGeminiWatermark",
+  "description": "Open RemoveGeminiWatermark tools from Chrome and send image pages to the Gemini watermark remover.",
+  "version": "0.1.0",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "RemoveGeminiWatermark",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["contextMenus", "storage", "tabs"],
+  "host_permissions": ["https://removegeminiwatermark.org/*"]
+}

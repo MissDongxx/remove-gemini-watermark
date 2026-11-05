@@ -1,13 +1,16 @@
 {
+  "metadata": {
+    "title": "Rimuovi watermark Gemini - RemoveGeminiWatermark.org",
+    "description": "Rimuovi watermark Gemini nel browser. Pulisci il segno IA visibile e i metadati localmente, senza caricare l'immagine.",
+    "keywords": "rimuovi watermark Gemini, Gemini watermark remover"
+  },
   "page": {
     "show_sections": [
       "tool",
       "comparison",
-      "hero",
       "introduce",
       "benefits",
       "features",
-      "pricing",
       "stats",
       "faq",
       "cta"
@@ -16,6 +19,7 @@
       "tool": {
         "block": "upload-zone-block",
         "id": "tool",
+        "heading_level": "h1",
         "title": "Rimuovi Watermark AI dalle Immagini Gemini",
         "label": "Strumento Online Gratuito",
         "description": "Carica la tua immagine generata da AI e rimuovi il watermark Gemini istantaneamente. Elaborazione 100% locale — le tue immagini non lasciano mai il tuo dispositivo.",
@@ -55,13 +59,6 @@
             "url": "/tools/gemini",
             "target": "_self",
             "variant": "default"
-          },
-          {
-            "title": "Vedi Prezzi",
-            "icon": "DollarSign",
-            "url": "/#pricing",
-            "target": "_self",
-            "variant": "blue"
           },
           {
             "title": "Scorciatoia iOS",
@@ -249,11 +246,11 @@
             "icon": "Sparkles"
           },
           {
-            "title": "Vedi Prezzi",
-            "url": "/#pricing",
+            "title": "Rilevatore watermark AI",
+            "url": "/tools/detector",
             "target": "_self",
             "variant": "blue",
-            "icon": "DollarSign"
+            "icon": "SearchCheck"
           },
           {
             "title": "Scorciatoia iOS",
